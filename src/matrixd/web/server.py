@@ -11,11 +11,13 @@ from fastapi import Depends, FastAPI, HTTPException, Request, WebSocket, WebSock
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
+import matrixd
 from matrixd.layout import LayoutError
 from matrixd.plugins import ComponentError
 from matrixd.plugins.installer import InstallError
 from matrixd.plugins.store import StoreError
 from matrixd.plugins.updates import PermissionsRequired, UpdateError
+from matrixd.selfupdate import SelfUpdateError
 
 if TYPE_CHECKING:
     from matrixd.app import App
@@ -94,6 +96,8 @@ def create_app(core: App) -> FastAPI:
             mqtt=None if core.mqtt_bridge is None else core.mqtt_bridge.connected,
             config_error=core.reload_error,
             updates_available=len(core.updates.available),
+            self_update_available=core.self_update.available is not None,
+            version=matrixd.__version__,
         )
         return data
 
@@ -294,6 +298,23 @@ def create_app(core: App) -> FastAPI:
             "rolled_back": result.rolled_back,
             "message": result.message,
         }
+
+    @api.get("/api/self-update", dependencies=guard)
+    def self_update_status() -> dict[str, Any]:
+        return core.self_update.status()
+
+    @api.post("/api/self-update/check", dependencies=guard)
+    async def self_update_check() -> dict[str, Any]:
+        await core.self_update.check()
+        return core.self_update.status()
+
+    @api.post("/api/self-update/install", dependencies=guard)
+    async def self_update_install() -> dict[str, Any]:
+        try:
+            await core.self_update.install()
+        except SelfUpdateError as exc:
+            raise fail(exc) from exc
+        return core.self_update.status()
 
     @api.post("/api/plugins/{plugin_id}/rollback", dependencies=guard)
     def plugin_rollback(plugin_id: str) -> dict[str, Any]:

@@ -13,6 +13,7 @@ Noch offen:
 - **Web-UI:** Formulare für Szenen- und Plugin-Einstellungen, Uploads, Bearbeiten von Playlists.
 - **Weitere Inhalte:** Kalender- und ÖPNV-Widget, Videos (MP4), DDP-Ein- und -Ausgang.
 - Strombegrenzung an echten Netzteilen kalibrieren.
+- **Updates für matrixd:** Ablauf mit systemd-Helfer auf dem Pi erproben; Release-Quelle und Signaturschlüssel einrichten.
 
 ## Meilensteine
 

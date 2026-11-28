@@ -8,6 +8,9 @@ Type=notify
 # hzeller/rpi-rgb-led-matrix braucht Root für die GPIO-Initialisierung und gibt die Rechte danach ab
 User=root
 WorkingDirectory=/opt/matrixd
+# Updates von matrixd übernimmt matrixd-update.service; der Dienst liest dessen Ergebnis
+Environment=MATRIXD_UPDATE_HELPER=systemd
+Environment=MATRIXD_UPDATE_STATE=/var/lib/matrixd-update
 ExecStart=/opt/matrixd/.venv/bin/matrixd run --config /etc/matrixd/config
 Restart=on-failure
 RestartSec=3

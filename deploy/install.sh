@@ -17,7 +17,10 @@ apt-get update
 apt-get install -y python3-dev python3-venv python3-pip build-essential git cython3 libjpeg-dev zlib1g-dev libfreetype6-dev
 
 echo "==> matrixd nach $PREFIX"
-mkdir -p "$PREFIX" /etc/matrixd/config /etc/matrixd/pki /var/lib/matrixd
+mkdir -p "$PREFIX" /etc/matrixd/config /etc/matrixd/pki /var/lib/matrixd /var/lib/matrixd-update
+# Der Panel-Treiber gibt nach dem Start die Root-Rechte ab; der Dienst schreibt dann als "daemon"
+chown -R daemon:daemon /var/lib/matrixd
+chmod 755 /var/lib/matrixd-update
 rsync -a --delete --exclude .venv --exclude var --exclude .git "$REPO"/ "$PREFIX"/
 python3 -m venv "$PREFIX/.venv"
 "$PREFIX/.venv/bin/pip" install --upgrade pip
@@ -41,8 +44,14 @@ chmod 700 /etc/matrixd/pki
 
 echo "==> Dienst"
 install -m 644 "$REPO/deploy/matrixd.service" /etc/systemd/system/matrixd.service
+install -m 644 "$REPO/deploy/matrixd-update.service" /etc/systemd/system/matrixd-update.service
+install -m 644 "$REPO/deploy/matrixd-update.path" /etc/systemd/system/matrixd-update.path
 systemctl daemon-reload
 systemctl enable matrixd.service
+systemctl enable --now matrixd-update.path
+if [[ ! -f /etc/matrixd/update.yaml ]]; then
+  echo "    Updates für matrixd: deploy/update.example.yaml nach /etc/matrixd/update.yaml kopieren und anpassen."
+fi
 
 cat <<'NOTE'
 

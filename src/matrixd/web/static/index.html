@@ -124,6 +124,16 @@
 
   <section id="plugins">
     <div class="card">
+      <h2>matrixd</h2>
+      <div class="row">
+        <span id="selfInfo"></span>
+        <button class="btn fix" id="selfCheck">Nach Update suchen</button>
+        <button class="btn primary fix" id="selfInstall" hidden>Installieren</button>
+      </div>
+      <p class="muted" id="selfNotes" style="white-space:pre-wrap"></p>
+      <p class="error" id="selfError"></p>
+    </div>
+    <div class="card">
       <h2>Installierte Plugins</h2>
       <div class="row">
         <span class="muted" id="updateInfo"></span>
@@ -256,6 +266,7 @@ async function refresh() {
   const badge = (label, state) => el("span", { class: "badge " + (state === null ? "" : state ? "ok" : "bad") },
     `${label}: ${state === null ? "nicht eingerichtet" : state ? "verbunden" : "getrennt"}`);
   const badges = [badge("Home Assistant", status.homeassistant), badge("MQTT", status.mqtt)];
+  if (status.self_update_available) badges.unshift(el("span", { class: "badge", style: "color:var(--accent)" }, "matrixd-Update"));
   if (status.updates_available) badges.unshift(el("span", { class: "badge", style: "color:var(--accent)" },
     status.updates_available === 1 ? "1 Plugin-Update" : `${status.updates_available} Plugin-Updates`));
   $("badges").replaceChildren(...badges);
@@ -362,7 +373,28 @@ async function updatePlugin(plugin) {
   } catch (error) { $("pluginError").textContent = error.message; }
   await loadPlugins();
 }
+function showSelfUpdate(state) {
+  let text = `Version ${state.installed}`;
+  if (!state.configured) text += " – Updates sind nicht eingerichtet (update.yaml fehlt)";
+  else if (state.in_progress) text += ` – Update auf ${state.latest} läuft, der Dienst startet gleich neu …`;
+  else if (state.update_available) text += ` – Version ${state.latest} ist verfügbar`;
+  else text += " – aktuell";
+  $("selfInfo").textContent = text;
+  const notes = [];
+  if (state.update_available && state.notes) notes.push(state.notes);
+  if (state.update_available && !state.supported) notes.push(state.reason);
+  const last = state.last_result;
+  if (last) notes.push(`Letztes Update (${new Date(last.time * 1000).toLocaleString("de-DE")}): ${last.message}`);
+  $("selfNotes").textContent = notes.join("\n");
+  $("selfError").textContent = state.error || "";
+  $("selfInstall").hidden = !(state.update_available && state.supported && !state.in_progress);
+  $("selfCheck").disabled = !state.configured;
+}
+async function loadSelfUpdate() {
+  try { showSelfUpdate(await api("/api/self-update")); } catch (error) { $("selfError").textContent = error.message; }
+}
 async function loadPlugins() {
+  loadSelfUpdate();
   const [plugins, updates] = await Promise.all([api("/api/plugins"), api("/api/updates")]);
   const checked = updates.last_check ? new Date(updates.last_check * 1000).toLocaleString("de-DE") : "noch nie";
   const policies = { off: "aus", notify: "nur melden", minor: "kleine Updates automatisch", all: "alle automatisch" };
@@ -443,6 +475,12 @@ async function loadStore() {
   if (!data.entries.length && !errors) $("storeError").textContent = "Keine Plugins in den konfigurierten Quellen gefunden.";
 }
 $("storeQuery").oninput = () => loadStore();
+$("selfCheck").onclick = () => api("/api/self-update/check", "POST").then(showSelfUpdate).catch((error) => { $("selfError").textContent = error.message; });
+$("selfInstall").onclick = async () => {
+  if (!confirm("matrixd jetzt aktualisieren? Die Anzeige ist während des Neustarts kurz dunkel.")) return;
+  try { showSelfUpdate(await api("/api/self-update/install", "POST")); } catch (error) { $("selfError").textContent = error.message; }
+};
+setInterval(() => { if ($("plugins").classList.contains("active")) loadSelfUpdate(); }, 5000);
 $("updateCheck").onclick = () => api("/api/updates/check", "POST").then(loadPlugins).catch((error) => { $("pluginError").textContent = error.message; });
 $("storeRefresh").onclick = () => api("/api/store/refresh", "POST").then(loadStore);
 

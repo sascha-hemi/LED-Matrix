@@ -32,6 +32,7 @@ ergeben sich aus `device_name`; die Tabelle zeigt sie für den Namen „LED-Matr
 | `switch.led_matrix_identify` | Identifizierungsmodus für die Panels |
 | `sensor.led_matrix_*` | Aktuelle Szene, Bildrate, wirksame Helligkeit, CPU-Temperatur, Leistung gesamt und je Netzteil |
 | `sensor.led_matrix_certificate_expiry` | Ablaufdatum des MQTT-Client-Zertifikats |
+| `update.led_matrix_matrixd` | matrixd selbst: installierte und neueste Version, Installieren-Knopf (siehe [updates.md](updates.md)) |
 | `update.led_matrix_plugin_<name>` | Je installiertem Store-Plugin: installierte und neueste Version, Installieren-Knopf |
 
 ### Topic-Struktur
@@ -43,6 +44,8 @@ ergeben sich aus `device_name`; die Tabelle zeigt sie für den Namen „LED-Matr
 | `matrixd/<device_id>/state` | matrixd → HA | Zustand als JSON |
 | `matrixd/<device_id>/set/<object>` | HA → matrixd | Befehle |
 | `matrixd/<device_id>/notify` | HA → matrixd | Benachrichtigungen |
+| `matrixd/<device_id>/update` | matrixd → HA | Versionsstand von matrixd als JSON |
+| `matrixd/<device_id>/set/self_update` | HA → matrixd | `install` aktualisiert matrixd |
 | `matrixd/<device_id>/plugins/<plugin>` | matrixd → HA | Versionsstand eines Plugins als JSON |
 | `matrixd/<device_id>/set/plugin_update/<plugin-id>` | HA → matrixd | `install` spielt das Update ein |
 | `homeassistant/status` | HA → matrixd | Birth-Message: Discovery nach HA-Neustart erneut senden |
@@ -201,4 +204,3 @@ automation:
 ## Später
 
 - Eine eigene HA-Integration (HACS) als Alternative zu MQTT, mit nativen Services wie `matrixd.notify`.
-- `update`-Entity auch für matrixd selbst (für Plugins gibt es sie schon).

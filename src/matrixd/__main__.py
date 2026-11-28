@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import os
+import sys
 import time
 from datetime import UTC, datetime
 from pathlib import Path
@@ -14,6 +16,10 @@ import typer
 from matrixd.config import ConfigError, load_config
 
 app = typer.Typer(help="Steuersoftware für HUB75-LED-Matrizen.", no_args_is_help=True)
+self_update_app = typer.Typer(help="matrixd selbst aktualisieren.", no_args_is_help=True)
+release_app = typer.Typer(help="Releases veröffentlichen.", no_args_is_help=True)
+app.add_typer(self_update_app, name="self-update")
+app.add_typer(release_app, name="release")
 config_app = typer.Typer(help="Konfiguration prüfen.", no_args_is_help=True)
 plugin_app = typer.Typer(help="Plugins verwalten.", no_args_is_help=True)
 pki_app = typer.Typer(help="Schlüssel und Zertifikate für MQTT (x.509).", no_args_is_help=True)
@@ -87,6 +93,9 @@ def run(
     except (ConfigError, LayoutError, RuntimeError) as exc:
         raise _fail(str(exc)) from exc
     asyncio.run(application.run())
+    if application.restart_requested:
+        # Nach einem Update von matrixd selbst: denselben Prozess mit dem neuen Code neu starten
+        os.execv(sys.executable, [sys.executable, "-m", "matrixd", *sys.argv[1:]])
 
 
 @app.command()
@@ -427,6 +436,97 @@ def plugin_new(
     except (FileExistsError, ValueError) as exc:
         raise _fail(str(exc)) from exc
     typer.echo(f"Plugin angelegt in {directory}. Testen: matrixd plugin validate {directory}")
+
+
+# --- Updates für matrixd selbst ------------------------------------------------------
+
+SettingsFile = Annotated[
+    Path | None,
+    typer.Option("--settings", help="Einstellungsdatei (Standard: update.yaml neben dem Konfigurationsordner)."),
+]
+
+
+def _update_settings(config_dir: Path, settings: Path | None):
+    from matrixd.selfupdate import SelfUpdateError, default_settings_path, load_settings
+
+    path = settings or default_settings_path(config_dir)
+    try:
+        loaded = load_settings(path)
+    except SelfUpdateError as exc:
+        raise _fail(str(exc)) from exc
+    if loaded is None:
+        raise _fail(f"Updates sind nicht eingerichtet: {path} fehlt (Vorlage: deploy/update.example.yaml)")
+    return loaded
+
+
+@self_update_app.command("check")
+def self_update_check(config: ConfigDir = DEFAULT_CONFIG, settings: SettingsFile = None) -> None:
+    """Prüft, ob eine neuere Version von matrixd vorliegt."""
+    import matrixd
+    from matrixd.selfupdate import SelfUpdateError, fetch_manifest, install_kind, pick_release
+
+    loaded = _update_settings(config, settings)
+    try:
+        release = pick_release(asyncio.run(fetch_manifest(loaded)), matrixd.__version__, loaded.allow_prerelease)
+    except SelfUpdateError as exc:
+        raise _fail(str(exc)) from exc
+    if release is None:
+        typer.echo(f"matrixd {matrixd.__version__} ist aktuell.")
+        return
+    typer.echo(f"Update verfügbar: {matrixd.__version__} → {release.version}")
+    if release.notes:
+        typer.echo(release.notes)
+    supported, reason = install_kind()
+    if not supported:
+        typer.secho(reason, fg=typer.colors.YELLOW)
+
+
+@self_update_app.command("apply")
+def self_update_apply(
+    config: ConfigDir = DEFAULT_CONFIG,
+    settings: SettingsFile = None,
+    state_dir: Annotated[Path | None, typer.Option(help="Ordner für Sicherung, Cache und Ergebnis.")] = None,
+    restart: Annotated[
+        str, typer.Option(help="systemd: Dienst neu starten und beobachten. none: nichts tun.")
+    ] = "none",
+) -> None:
+    """Installiert die neueste Version, testet sie und rollt bei Problemen zurück."""
+    logging.basicConfig(level=logging.INFO, format="%(levelname)-7s %(message)s")
+    from matrixd.selfupdate import SelfUpdateError, Updater
+
+    loaded = _update_settings(config, settings)
+    cfg = _load(config)
+    target = state_dir or cfg.plugins.data_dir / "self-update"
+    try:
+        result = Updater(loaded, config, target, restart).apply()
+    except SelfUpdateError as exc:
+        raise _fail(str(exc)) from exc
+    finally:
+        (cfg.plugins.data_dir / "self-update" / "request").unlink(missing_ok=True)
+    typer.secho(result.message, fg=typer.colors.GREEN if result.ok else typer.colors.RED)
+    if not result.ok:
+        raise typer.Exit(1)
+
+
+@release_app.command("add")
+def release_add(
+    wheel: Annotated[Path, typer.Argument(help="Gebautes Paket, z. B. dist/matrixd-0.2.0-py3-none-any.whl.")],
+    manifest: Annotated[Path, typer.Option(help="Release-Liste.")] = Path("releases.json"),
+    url: Annotated[str, typer.Option(help="Adresse des Pakets; Standard: Dateiname neben der Release-Liste.")] = "",
+    notes: Annotated[str, typer.Option(help="Kurze Beschreibung der Änderungen.")] = "",
+    requires_python: Annotated[str, typer.Option()] = ">=3.11",
+) -> None:
+    """Trägt ein Paket mit SHA-256 in die Release-Liste ein. Danach die Liste mit minisign signieren."""
+    from datetime import date
+
+    from matrixd.selfupdate import SelfUpdateError, add_release
+
+    try:
+        release = add_release(manifest, wheel, url or None, notes, requires_python, date.today().isoformat())
+    except (SelfUpdateError, OSError) as exc:
+        raise _fail(str(exc)) from exc
+    typer.echo(f"{release.version} in {manifest} eingetragen (sha256 {release.sha256[:16]}…).")
+    typer.echo(f"Jetzt signieren: minisign -Sm {manifest}")
 
 
 # --- PKI und MQTT -------------------------------------------------------------------

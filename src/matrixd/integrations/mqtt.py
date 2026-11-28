@@ -334,9 +334,57 @@ class MqttBridge:
         }
         return topic, payload
 
+    def self_update_discovery(self) -> tuple[str, dict[str, Any]]:
+        """``update``-Entity für matrixd selbst."""
+        topic = f"{self._mqtt.discovery_prefix}/update/{self._mqtt.device_id}/matrixd/config"
+        payload = {
+            "name": "matrixd",
+            "unique_id": f"matrixd_{self._mqtt.device_id}_self_update",
+            "state_topic": f"{self._base}/update",
+            "command_topic": f"{self._base}/set/self_update",
+            "payload_install": "install",
+            "availability_topic": f"{self._base}/availability",
+            "device_class": "firmware",
+            "entity_category": "config",
+            "device": {"identifiers": [f"matrixd_{self._mqtt.device_id}"]},
+        }
+        return topic, payload
+
+    def self_update_state(self) -> dict[str, Any] | None:
+        """Versionsstand von matrixd. ``None`` ohne Anwendung (dann gibt es die Entity nicht)."""
+        if self._core is None:
+            return None
+        status = self._core.self_update.status()
+        notes = status["notes"]
+        result = status["last_result"]
+        if not status["configured"]:
+            notes = "Updates sind nicht eingerichtet (update.yaml fehlt)."
+        elif status["error"]:
+            notes = f"Prüfung fehlgeschlagen: {status['error']}"
+        elif not status["supported"] and status["update_available"]:
+            notes = status["reason"]
+        elif result and not result["ok"] and result["version"] == status["latest"]:
+            notes = f"Letzter Versuch: {result['message']}"
+        return {
+            "installed_version": status["installed"],
+            "latest_version": status["latest"],
+            "title": "matrixd",
+            "release_summary": notes[:250],
+            "in_progress": status["in_progress"],
+        }
+
     async def _publish_plugins(self, client: aiomqtt.Client) -> None:
+        own = self.self_update_state()
+        if own is not None:
+            topic, payload = self.self_update_discovery()
+            encoded = json.dumps(own, sort_keys=True)
+            if "" not in self._announced_plugins:
+                await client.publish(topic, json.dumps(payload), qos=1, retain=True)
+            if self._announced_plugins.get("") != encoded:
+                await client.publish(payload["state_topic"], encoded, retain=True)
+                self._announced_plugins[""] = encoded
         states = self.plugin_update_states()
-        for plugin_id in set(self._announced_plugins) - set(states):  # entfernte Plugins abmelden
+        for plugin_id in set(self._announced_plugins) - set(states) - {""}:  # entfernte Plugins abmelden
             topic, payload = self.plugin_discovery(plugin_id, "")
             await client.publish(topic, "", qos=1, retain=True)
             await client.publish(payload["state_topic"], "", retain=True)
@@ -435,6 +483,13 @@ class MqttBridge:
             player.power.enabled = text.upper() == "ON"
         elif command == "identify":
             player.identify = text.upper() == "ON"
+        elif command == "self_update":
+            if self._core is None or text != "install":
+                raise KeyError(f"Unbekannter Befehl: {command}")
+            if not self._core.self_update.status()["update_available"]:
+                raise KeyError("Für matrixd liegt kein Update vor")
+            self._core.request_self_update()
+            return
         elif command.startswith("plugin_update/"):
             if self._core is None or text != "install":
                 raise KeyError(f"Unbekannter Befehl: {command}")

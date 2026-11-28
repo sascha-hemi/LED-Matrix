@@ -15,6 +15,7 @@
 - **Automatischer Wechsel:** Playlists mit Zeitrotation, Zeitplänen und Bedingungen, Übergänge (Fade, Slide, Wipe …)
 - **Home Assistant:** Live-States per WebSocket, Steuerung per MQTT Discovery, Benachrichtigungen mit Prioritäten
 - **Plugin-Store:** Animationen, Widgets und Übergänge per Klick installieren, Code-Plugins laufen in eigenen Prozessen
+- **Updates für matrixd selbst:** aus Home Assistant, Web-UI oder Kommandozeile, mit signierten Paketen, Test und Zurückrollen
 - **Plugin-Updates:** manuell oder automatisch nach Richtlinie, mit Test der neuen Version und automatischem Zurückrollen
 - **Web-UI:** Live-Vorschau, Szenenwahl, Nachrichten, Strombegrenzung, Layout-Editor, Store
 - **Strombegrenzung:** Automatische Helligkeitsbegrenzung (ABL) passend zu den Netzteilen
@@ -39,6 +40,7 @@ Details: [docs/hardware.md](docs/hardware.md)
 | [Konfiguration](docs/configuration.md) | Panels, Szenen, Playlists, Regeln (YAML) |
 | [Home Assistant](docs/home-assistant.md) | WebSocket, MQTT Discovery, Benachrichtigungen |
 | [Plugins & Store](docs/plugins.md) | Paketformat, Sandbox, SDK, Registry |
+| [Updates](docs/updates.md) | matrixd aus Home Assistant aktualisieren, Releases veröffentlichen |
 | [Architekturentscheidungen](docs/adr/) | ADRs mit Begründungen |
 | [Roadmap](ROADMAP.md) | Meilensteine und offene Punkte |
 | [Mitwirken](CONTRIBUTING.md) | Entwicklungsumgebung, Konventionen |
@@ -71,6 +73,7 @@ Weitere Befehle:
 | `matrixd run --simulator` | Zusätzliches Pygame-Fenster (`uv sync --extra simulator`) |
 | `matrixd plugin list / search / install / remove / new / pack` | Plugins verwalten und entwickeln |
 | `matrixd plugin outdated / update / rollback` | Updates anzeigen, einspielen, zurücknehmen |
+| `matrixd self-update check / apply`, `matrixd release add` | matrixd selbst aktualisieren, Releases veröffentlichen |
 | `matrixd pki init / create-ca / sign / info` | Schlüssel und Zertifikate für MQTT |
 | `matrixd mqtt test` | Verbindung, Zertifikat und Rechte prüfen |
 | `matrixd power calibrate` | Leistung eines Panels einmessen |

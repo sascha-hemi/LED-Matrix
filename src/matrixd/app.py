@@ -27,6 +27,7 @@ from matrixd.layout import Layout, LayoutError, build_layout
 from matrixd.outputs import Output, WebPreviewOutput, create_output
 from matrixd.plugins import PluginManager
 from matrixd.plugins.updates import UpdateService
+from matrixd.selfupdate import SelfUpdateService, default_settings_path
 
 log = logging.getLogger(__name__)
 
@@ -61,7 +62,9 @@ def history_entities(scenes: dict[str, dict[str, Any]]) -> dict[str, float]:
 
 
 class App:
-    def __init__(self, config_dir: Path, simulator: bool = False, web: bool = True) -> None:
+    def __init__(
+        self, config_dir: Path, simulator: bool = False, web: bool = True, update_settings: Path | None = None
+    ) -> None:
         self.config_dir = config_dir
         self._simulator = simulator
         self._web_enabled = web
@@ -76,10 +79,14 @@ class App:
         self.ha_client: Any = None
         self.mqtt_bridge: Any = None
         self._display_signature: str | None = None
-        self._tasks: dict[str, asyncio.Task[None]] = {}
+        self._tasks: dict[str, asyncio.Task[Any]] = {}
         self._stop = asyncio.Event()
         self.reload_error: str | None = None
         self._build(self.config, first=True)
+        self.restart_requested = False
+        self.self_update = SelfUpdateService(
+            update_settings or default_settings_path(config_dir), config_dir, lambda: self.config.plugins.data_dir
+        )
         self.updates = UpdateService(
             lambda: self.plugins, lambda: self.config, self.reload, lambda: (self.layout.width, self.layout.height)
         )
@@ -255,6 +262,19 @@ class App:
             deadline = max(deadline + 1.0 / self.config.display.fps, time.monotonic() - 0.05)
             await asyncio.sleep(max(0.0005, deadline - time.monotonic()))
 
+    def request_self_update(self) -> None:
+        """Stößt das Update von matrixd im Hintergrund an (für MQTT). Fehler landen im Log und im Status."""
+        from matrixd.selfupdate import SelfUpdateError
+
+        async def run() -> None:
+            try:
+                await self.self_update.install()
+            except SelfUpdateError as exc:
+                self.self_update.error = str(exc)
+                log.warning("Update von matrixd abgelehnt: %s", exc)
+
+        self._tasks["self-update-request"] = asyncio.create_task(run(), name="self-update-request")
+
     async def _update_loop(self) -> None:
         await self.plugins.store.refresh()  # Store auch bei auto_update: off einmal füllen
         self.updates.compute()
@@ -295,6 +315,9 @@ class App:
         self._tasks["frames"] = asyncio.create_task(self._frame_loop(), name="frames")
         self._tasks["config"] = asyncio.create_task(self._watch_config(), name="config")
         self._tasks["updates"] = asyncio.create_task(self._update_loop(), name="updates")
+        self._tasks["self-update"] = asyncio.create_task(self.self_update.loop(), name="self-update")
+        restart = asyncio.create_task(self.self_update.restart_requested.wait(), name="restart")
+        self._tasks["restart"] = restart
         self._restart_task("homeassistant")
         self._restart_task("mqtt")
         web_task = None
@@ -309,10 +332,11 @@ class App:
             len(self.layout.panels),
         )
         stop = asyncio.create_task(self._stop.wait())
-        watched = {stop, self._tasks["frames"], *([web_task] if web_task else [])}
+        watched = {stop, restart, self._tasks["frames"], *([web_task] if web_task else [])}
         done, _ = await asyncio.wait(watched, return_when=asyncio.FIRST_COMPLETED)
+        self.restart_requested = restart in done
         for task in done:
-            if task is not stop and not task.cancelled() and task.exception():
+            if task is not stop and task is not restart and not task.cancelled() and task.exception():
                 log.error("Aufgabe %s beendet: %s", task.get_name(), task.exception())
         await self.shutdown()
 

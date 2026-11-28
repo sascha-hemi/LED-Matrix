@@ -6,12 +6,16 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionier
 ## [Unreleased]
 
 ### Added
+- Updates für matrixd selbst: signierte Release-Liste, privilegierter Update-Helfer (systemd), Test vor dem
+  Neustart, Beobachtung danach, automatisches Zurückrollen; `update`-Entity in Home Assistant, Web-UI,
+  `matrixd self-update check / apply`, `matrixd release add`
 - Plugin-Updates: regelmäßige Prüfung, Richtlinie `auto_update` (off, notify, minor, all), Healthcheck der neuen
   Version und automatisches Zurückrollen
 - Rückfrage bei zusätzlichen Berechtigungen; solche Updates werden nie automatisch eingespielt
 - `update`-Entity je Plugin in Home Assistant, Update-Ansicht in der Web-UI, `matrixd plugin outdated / update`
 
 ### Fixed
+- Installationsskript: Datenordner gehört jetzt dem Benutzer, unter dem der Dienst nach dem Start läuft
 - Ohne Prozess-Isolation wurde nach einem Update weiter der alte Plugin-Code verwendet
 - Der geladene Store-Index ging beim Neuladen der Konfiguration verloren
 
