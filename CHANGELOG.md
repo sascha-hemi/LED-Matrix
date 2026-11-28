@@ -6,19 +6,22 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionier
 ## [Unreleased]
 
 ### Added
-- Projektseite auf GitHub Pages mit Galerie und Plugin-Store (https://sascha-hemi.github.io/LED-Matrix/); der Index dort ist dieselbe Datei,
+- Projektseite auf GitHub Pages mit Galerie und Plugin-Store (https://sascha-hemi.github.io/pixelwand/); der Index dort ist dieselbe Datei,
   die das Display liest
 - Fünf offizielle Store-Plugins: Regenbogen, Polarlicht, Schneefall, Wortuhr, Smart-Home-Icons
-- `matrixd sign keygen / file / public` zum Signieren von Plugin-Index und Release-Liste
-- Updates für matrixd selbst: signierte Release-Liste, privilegierter Update-Helfer (systemd), Test vor dem
+- `pixelwand sign keygen / file / public` zum Signieren von Plugin-Index und Release-Liste
+- Updates für Pixelwand selbst: signierte Release-Liste, privilegierter Update-Helfer (systemd), Test vor dem
   Neustart, Beobachtung danach, automatisches Zurückrollen; `update`-Entity in Home Assistant, Web-UI,
-  `matrixd self-update check / apply`, `matrixd release add`
+  `pixelwand self-update check / apply`, `pixelwand release add`
 - Plugin-Updates: regelmäßige Prüfung, Richtlinie `auto_update` (off, notify, minor, all), Healthcheck der neuen
   Version und automatisches Zurückrollen
 - Rückfrage bei zusätzlichen Berechtigungen; solche Updates werden nie automatisch eingespielt
-- `update`-Entity je Plugin in Home Assistant, Update-Ansicht in der Web-UI, `matrixd plugin outdated / update`
+- `update`-Entity je Plugin in Home Assistant, Update-Ansicht in der Web-UI, `pixelwand plugin outdated / update`
 
 ### Changed
+- Das Projekt heißt jetzt **Pixelwand** (zuvor Arbeitstitel „matrixd“). Umbenannt sind Paket, Befehl (`pixelwand`),
+  Plugin-IDs (`dev.pixelwand.*`), MQTT-Topics (`pixelwand/<device_id>/…`), das HA-Event (`pixelwand_notify`),
+  Umgebungsvariablen, systemd-Units und die Pfade unter `/opt`, `/etc` und `/var/lib`
 - Lizenz: MIT
 
 ### Fixed

@@ -26,7 +26,7 @@
 - Massen von Netzteilen und Pi verbinden.
 - In der Praxis liegt der Verbrauch deutlich unter dem Maximum.
 - **Netzteile sind frei wählbar:** Anzahl, Leistung und Zuordnung zu den Panels werden in
-  `display.yaml` eingetragen. matrixd begrenzt dann pro Netzteil und gesamt auf die
+  `display.yaml` eingetragen. Pixelwand begrenzt dann pro Netzteil und gesamt auf die
   eingestellten Werte. Die Limits lassen sich jederzeit ändern
   (siehe [configuration.md](configuration.md#strombegrenzung)).
 - Als Limit etwa 80–90 % der Nennleistung des Netzteils einstellen.

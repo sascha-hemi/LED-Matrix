@@ -1,11 +1,11 @@
-# matrixd
+# Pixelwand
 
 **Steuersoftware für HUB75-LED-Matrizen am Raspberry Pi: Dashboards, Animationen und Home Assistant, erweiterbar über einen Plugin-Store.**
 
 > Status: **Version 0.1.0, im Simulator lauffähig.** Auf echter Hardware noch nicht getestet
-> (siehe [Roadmap](ROADMAP.md)). `matrixd` ist ein Arbeitstitel.
+> (siehe [Roadmap](ROADMAP.md)).
 
-**Projektseite mit Plugin-Store: <https://sascha-hemi.github.io/LED-Matrix/>**
+**Projektseite mit Plugin-Store: <https://sascha-hemi.github.io/pixelwand/>**
 
 ![Beispiel-Dashboard auf 6 Panels](docs/images/dashboard.png)
 
@@ -17,7 +17,7 @@
 - **Automatischer Wechsel:** Playlists mit Zeitrotation, Zeitplänen und Bedingungen, Übergänge (Fade, Slide, Wipe …)
 - **Home Assistant:** Live-States per WebSocket, Steuerung per MQTT Discovery, Benachrichtigungen mit Prioritäten
 - **Plugin-Store:** Animationen, Widgets und Übergänge per Klick installieren, Code-Plugins laufen in eigenen Prozessen
-- **Updates für matrixd selbst:** aus Home Assistant, Web-UI oder Kommandozeile, mit signierten Paketen, Test und Zurückrollen
+- **Updates für Pixelwand selbst:** aus Home Assistant, Web-UI oder Kommandozeile, mit signierten Paketen, Test und Zurückrollen
 - **Plugin-Updates:** manuell oder automatisch nach Richtlinie, mit Test der neuen Version und automatischem Zurückrollen
 - **Web-UI:** Live-Vorschau, Szenenwahl, Nachrichten, Strombegrenzung, Layout-Editor, Store
 - **Strombegrenzung:** Automatische Helligkeitsbegrenzung (ABL) passend zu den Netzteilen
@@ -42,7 +42,7 @@ Details: [docs/hardware.md](docs/hardware.md)
 | [Konfiguration](docs/configuration.md) | Panels, Szenen, Playlists, Regeln (YAML) |
 | [Home Assistant](docs/home-assistant.md) | WebSocket, MQTT Discovery, Benachrichtigungen |
 | [Plugins & Store](docs/plugins.md) | Paketformat, Sandbox, SDK, Registry |
-| [Updates](docs/updates.md) | matrixd aus Home Assistant aktualisieren, Releases veröffentlichen |
+| [Updates](docs/updates.md) | Pixelwand aus Home Assistant aktualisieren, Releases veröffentlichen |
 | [Architekturentscheidungen](docs/adr/) | ADRs mit Begründungen |
 | [Roadmap](ROADMAP.md) | Meilensteine und offene Punkte |
 | [Projektseite](docs/site.md) | Aufbau der GitHub-Pages-Seite, Store-Plugins hinzufügen, Signieren |
@@ -57,30 +57,30 @@ uv sync
 ```
 
 ```bash
-uv run matrixd config validate
+uv run pixelwand config validate
 ```
 
 ```bash
-uv run matrixd run
+uv run pixelwand run
 ```
 
 Danach zeigt <http://127.0.0.1:8080> die Live-Vorschau der sechs Panels mit Beispiel-Dashboard,
 Animationen und Steuerung. Solange keine `config/homeassistant.yaml` existiert, kommen die Werte aus
-`dev_states` in [config/matrixd.yaml](config/matrixd.yaml).
+`dev_states` in [config/pixelwand.yaml](config/pixelwand.yaml).
 
 Weitere Befehle:
 
 | Befehl | Zweck |
 |---|---|
-| `matrixd render <szene> --out bild.png` | Szene als Bild rendern |
-| `matrixd run --simulator` | Zusätzliches Pygame-Fenster (`uv sync --extra simulator`) |
-| `matrixd plugin list / search / install / remove / new / pack` | Plugins verwalten und entwickeln |
-| `matrixd plugin outdated / update / rollback` | Updates anzeigen, einspielen, zurücknehmen |
-| `matrixd self-update check / apply`, `matrixd release add` | matrixd selbst aktualisieren, Releases veröffentlichen |
-| `matrixd sign keygen / file / public` | Plugin-Index und Release-Liste signieren |
-| `matrixd pki init / create-ca / sign / info` | Schlüssel und Zertifikate für MQTT |
-| `matrixd mqtt test` | Verbindung, Zertifikat und Rechte prüfen |
-| `matrixd power calibrate` | Leistung eines Panels einmessen |
+| `pixelwand render <szene> --out bild.png` | Szene als Bild rendern |
+| `pixelwand run --simulator` | Zusätzliches Pygame-Fenster (`uv sync --extra simulator`) |
+| `pixelwand plugin list / search / install / remove / new / pack` | Plugins verwalten und entwickeln |
+| `pixelwand plugin outdated / update / rollback` | Updates anzeigen, einspielen, zurücknehmen |
+| `pixelwand self-update check / apply`, `pixelwand release add` | Pixelwand selbst aktualisieren, Releases veröffentlichen |
+| `pixelwand sign keygen / file / public` | Plugin-Index und Release-Liste signieren |
+| `pixelwand pki init / create-ca / sign / info` | Schlüssel und Zertifikate für MQTT |
+| `pixelwand mqtt test` | Verbindung, Zertifikat und Rechte prüfen |
+| `pixelwand power calibrate` | Leistung eines Panels einmessen |
 
 ## Installation auf dem Raspberry Pi
 
@@ -88,8 +88,8 @@ Weitere Befehle:
 sudo ./deploy/install.sh
 ```
 
-Das Skript installiert matrixd nach `/opt/matrixd`, baut den Panel-Treiber, legt die Konfiguration
-unter `/etc/matrixd/config` an und richtet den systemd-Dienst ein. Details: [docs/hardware.md](docs/hardware.md).
+Das Skript installiert Pixelwand nach `/opt/pixelwand`, baut den Panel-Treiber, legt die Konfiguration
+unter `/etc/pixelwand/config` an und richtet den systemd-Dienst ein. Details: [docs/hardware.md](docs/hardware.md).
 Home Assistant und MQTT richtest du über `homeassistant.yaml` und `mqtt.yaml` ein
 (Vorlagen: `config/*.example.yaml`, Anleitung: [docs/home-assistant.md](docs/home-assistant.md)).
 
@@ -108,5 +108,5 @@ uv run ruff check . && uv run mypy src plugins/core/src
 [MIT](LICENSE). Das gilt auch für das Plugin-SDK: Plugins dürfen unter jeder beliebigen Lizenz stehen.
 
 Der Panel-Treiber [hzeller/rpi-rgb-led-matrix](https://github.com/hzeller/rpi-rgb-led-matrix) gehört nicht zu diesem
-Repository und steht unter der GPL. Wer matrixd zusammen mit dem Treiber weitergibt (z. B. als fertiges Image),
+Repository und steht unter der GPL. Wer Pixelwand zusammen mit dem Treiber weitergibt (z. B. als fertiges Image),
 muss dafür die Bedingungen der GPL einhalten.

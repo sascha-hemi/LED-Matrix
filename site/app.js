@@ -36,7 +36,7 @@ let activeCategory = "";
 
 function showDetail(plugin) {
   const version = plugin.versions[plugin.versions.length - 1];
-  const command = `matrixd plugin install ${plugin.id}`;
+  const command = `pixelwand plugin install ${plugin.id}`;
   const copy = el("button", { class: "button", type: "button" }, "Kopieren");
   copy.addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(command); copy.textContent = "Kopiert"; }
@@ -116,7 +116,7 @@ function renderSite(site) {
   if (site.signed) {
     status.className = "status ok";
     status.textContent = "Index ist signiert";
-    $("sourceHint").textContent = "Trage die Quelle in config/matrixd.yaml ein. Das Display prüft die Signatur des Index und den Hash jedes Pakets.";
+    $("sourceHint").textContent = "Trage die Quelle in config/pixelwand.yaml ein. Das Display prüft die Signatur des Index und den Hash jedes Pakets.";
     $("sourceSnippet").textContent = `plugins:\n  sources:\n    - name: official\n      url: ${indexUrl}\n      key: ${site.public_key}`;
   } else {
     status.className = "status warn";

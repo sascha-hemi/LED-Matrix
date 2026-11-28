@@ -8,10 +8,10 @@ from pathlib import Path
 import pytest
 
 from conftest import ROOT
-from matrixd.plugins import load_manifest
-from matrixd.plugins.installer import Installer, sha256_file
-from matrixd.plugins.signing import generate_key, verify_minisign
-from matrixd.plugins.store import _entries_from_index
+from pixelwand.plugins import load_manifest
+from pixelwand.plugins.installer import Installer, sha256_file
+from pixelwand.plugins.signing import generate_key, verify_minisign
+from pixelwand.plugins.store import _entries_from_index
 
 BASE = "https://example.org/matrix/"
 
@@ -28,7 +28,7 @@ def site(tmp_path_factory: pytest.TempPathFactory):
     out = tmp_path_factory.mktemp("site") / "out"
     secret, public = generate_key()
     patch = pytest.MonkeyPatch()
-    patch.setenv("MATRIXD_SIGNING_KEY", secret)
+    patch.setenv("PIXELWAND_SIGNING_KEY", secret)
     try:
         info = load_builder().build(out, BASE, release=False, seconds=0.3, fps=10)
     finally:
@@ -40,7 +40,7 @@ def test_every_store_plugin_has_a_valid_manifest():
     directories = [d for d in (ROOT / "store" / "plugins").iterdir() if d.is_dir()]
     assert len(directories) >= 5
     ids = [load_manifest(d).id for d in directories]
-    assert len(ids) == len(set(ids)) and all(i.startswith("dev.matrixd.") for i in ids)
+    assert len(ids) == len(set(ids)) and all(i.startswith("dev.pixelwand.") for i in ids)
     assert all(load_manifest(d).api_compatible and load_manifest(d).plugin.license for d in directories)
 
 
@@ -48,7 +48,11 @@ def test_index_is_readable_by_the_device_store_and_signed(site):
     out, info, public = site
     index = out / "plugins" / "index.json"
     entries = _entries_from_index(json.loads(index.read_text()), "official")
-    assert {e.id for e in entries} >= {"dev.matrixd.wordclock", "dev.matrixd.aurora", "dev.matrixd.smarthome-icons"}
+    assert {e.id for e in entries} >= {
+        "dev.pixelwand.wordclock",
+        "dev.pixelwand.aurora",
+        "dev.pixelwand.smarthome-icons",
+    }
     assert info["signed"] and info["public_key"] == public
     verify_minisign(index.read_bytes(), (out / "plugins" / "index.json.minisig").read_text(), public)
 
@@ -80,7 +84,7 @@ def test_page_has_no_unfilled_placeholders_and_all_previews(site):
 
 def test_wordclock_phrases():
     spec = importlib.util.spec_from_file_location(
-        "matrixd_wordclock", ROOT / "store" / "plugins" / "wordclock" / "src" / "matrixd_wordclock" / "__init__.py"
+        "pixelwand_wordclock", ROOT / "store" / "plugins" / "wordclock" / "src" / "pixelwand_wordclock" / "__init__.py"
     )
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

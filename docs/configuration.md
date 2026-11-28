@@ -9,14 +9,14 @@ die letzte gültige Konfiguration bleibt aktiv.
 | `display.yaml` | Hardware, Panels, Layout, Strom |
 | `scenes.yaml` | Szenen und Dashboards |
 | `playlists.yaml` | Playlists, Zeitplan, Regeln |
-| `matrixd.yaml` | Web-UI, Plugin-Quellen, Testwerte ohne Home Assistant (`dev_states`) |
+| `pixelwand.yaml` | Web-UI, Plugin-Quellen, Testwerte ohne Home Assistant (`dev_states`) |
 | `homeassistant.yaml` | URL und Token für Home Assistant |
 | `mqtt.yaml` | Broker, TLS, x.509-Zertifikate (siehe [home-assistant.md](home-assistant.md#mqtt-mit-tls-und-x509)) |
 | `secrets.yaml` | HA-Token, Schlüsselpasswort (nicht im Git) |
 
-Zertifikate und Schlüssel liegen nicht in `config/`, sondern unter `/etc/matrixd/pki/`.
+Zertifikate und Schlüssel liegen nicht in `config/`, sondern unter `/etc/pixelwand/pki/`.
 
-Prüfen ohne Neustart: `matrixd config validate`
+Prüfen ohne Neustart: `pixelwand config validate`
 
 ## display.yaml
 
@@ -92,7 +92,7 @@ Die Panel-Anordnung ist frei, es gibt kein festes Raster:
 - Es gelten **gleichzeitig** das Gesamtlimit und jedes Netzteil-Limit. Der strengste Wert bestimmt die Skalierung.
 - Die Skalierung wird über ca. 200 ms geglättet, damit helle Szenen nicht pumpen.
 - Limits sind **zur Laufzeit einstellbar**: Web-UI, `number.led_matrix_max_power` in HA oder MQTT.
-- Kalibrierung: `matrixd power calibrate --panel 0` zeigt Vollweiß auf einem Panel. Den gemessenen Wert trägst du ein.
+- Kalibrierung: `pixelwand power calibrate --panel 0` zeigt Vollweiß auf einem Panel. Den gemessenen Wert trägst du ein.
 - Der Sensor „Leistung“ in Home Assistant meldet die geschätzte Leistung gesamt und je Netzteil.
 - `enabled: false` schaltet die Begrenzung ab. Das ist nur sinnvoll, wenn die Netzteile die Maximallast tragen.
 
@@ -145,7 +145,7 @@ schedule:
 rules:
   - trigger: { state: binary_sensor.tuerklingel, to: "on" }
     action: { show: doorbell, duration: 20, priority: 10 }
-  - trigger: { event: matrixd_notify }
+  - trigger: { event: pixelwand_notify }
     action: { notify: "{{ trigger.event.data }}" }
   - trigger: { state: media_player.wohnzimmer_tv, to: "playing" }
     action: { brightness: 20 }
@@ -153,7 +153,7 @@ rules:
     action: { power: off }
 ```
 
-## matrixd.yaml
+## pixelwand.yaml
 
 ```yaml
 web:
@@ -167,7 +167,7 @@ plugins:
   auto_update: notify          # off | notify | minor | all (siehe plugins.md, Abschnitt Updates)
   update_interval_hours: 12
   sources:
-    - { name: official, url: https://matrixd-plugins.github.io/index/index.json, key: RWQ... }
+    - { name: official, url: https://pixelwand-plugins.github.io/index/index.json, key: RWQ... }
     - { name: lokal, path: examples/plugins }
 
 dev_states:                    # Testwerte, solange homeassistant.yaml fehlt

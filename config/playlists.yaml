@@ -23,7 +23,7 @@ rules:
     trigger: { state: binary_sensor.tuerklingel, to: "on" }
     action: { show: doorbell, duration: 20, priority: 10 }
   - name: Benachrichtigung aus HA-Event
-    trigger: { event: matrixd_notify }
+    trigger: { event: pixelwand_notify }
     action: { notify: "{{ trigger.event.data }}" }
   - name: Dimmen bei laufendem TV
     trigger: { state: media_player.wohnzimmer_tv, to: playing }

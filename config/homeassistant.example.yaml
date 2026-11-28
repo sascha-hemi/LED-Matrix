@@ -2,4 +2,4 @@
 homeassistant:
   url: https://homeassistant.local:8123
   token: !secret ha_token
-  # ca_file: /etc/matrixd/pki/ca.crt     # bei eigener CA
+  # ca_file: /etc/pixelwand/pki/ca.crt     # bei eigener CA

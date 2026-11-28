@@ -4,13 +4,13 @@ from pathlib import Path
 
 import pytest
 
-from matrixd.config.models import Config
-from matrixd.core.player import Player
-from matrixd.engine.state import StateCache
-from matrixd.engine.templates import HAAccess
-from matrixd.layout import build_layout
-from matrixd.outputs.base import NullOutput
-from matrixd.plugins import PluginManager
+from pixelwand.config.models import Config
+from pixelwand.core.player import Player
+from pixelwand.engine.state import StateCache
+from pixelwand.engine.templates import HAAccess
+from pixelwand.layout import build_layout
+from pixelwand.outputs.base import NullOutput
+from pixelwand.plugins import PluginManager
 
 ROOT = Path(__file__).resolve().parents[1]
 

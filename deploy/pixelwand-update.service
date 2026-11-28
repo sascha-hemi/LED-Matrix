@@ -1,0 +1,13 @@
+[Unit]
+Description=Pixelwand Update-Helfer (installiert eine neue Version und rollt bei Problemen zurück)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+WorkingDirectory=/opt/pixelwand
+Environment=PIXELWAND_UNIT=pixelwand.service
+# Der Helfer vertraut nur /etc/pixelwand/update.yaml (gehört root), nicht dem Inhalt der Anforderung
+ExecStart=/opt/pixelwand/.venv/bin/pixelwand self-update apply --config /etc/pixelwand/config --settings /etc/pixelwand/update.yaml --state-dir /var/lib/pixelwand-update --restart systemd
+TimeoutStartSec=30min

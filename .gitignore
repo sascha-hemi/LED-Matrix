@@ -11,7 +11,7 @@ dist/
 build/
 *.egg-info/
 
-# matrixd
+# pixelwand
 config/secrets.yaml
 config/homeassistant.yaml
 config/mqtt.yaml

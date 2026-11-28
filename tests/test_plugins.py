@@ -12,14 +12,14 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from conftest import make_config
-from matrixd.config.models import PluginSource
-from matrixd.engine.state import StateCache
-from matrixd.plugins import ManifestError, PluginManager, load_manifest
-from matrixd.plugins.installer import Installer, InstallError, pack, sha256_file
-from matrixd.plugins.scaffold import create_plugin
-from matrixd.plugins.signing import SignatureError, verify_minisign
-from matrixd.plugins.store import Store
-from matrixd_sdk import Canvas
+from pixelwand.config.models import PluginSource
+from pixelwand.engine.state import StateCache
+from pixelwand.plugins import ManifestError, PluginManager, load_manifest
+from pixelwand.plugins.installer import Installer, InstallError, pack, sha256_file
+from pixelwand.plugins.scaffold import create_plugin
+from pixelwand.plugins.signing import SignatureError, verify_minisign
+from pixelwand.plugins.store import Store
+from pixelwand_sdk import Canvas
 
 
 def scaffold(tmp_path: Path, plugin_id: str = "de.test.demo") -> Path:
@@ -134,7 +134,7 @@ def test_local_index_file(tmp_path: Path):
         ]
     }
     (tmp_path / "index.json").write_text(json.dumps(index))
-    from matrixd.plugins.store import _entries_from_index
+    from pixelwand.plugins.store import _entries_from_index
 
     entries = _entries_from_index(index, "test")
     assert entries[0].latest.version == "1.2"
@@ -193,7 +193,7 @@ def test_disable_plugin_removes_components(tmp_path: Path):
 
 
 def test_own_signatures_roundtrip_and_reject_wrong_key():
-    from matrixd.plugins.signing import generate_key, public_key, sign_minisign
+    from pixelwand.plugins.signing import generate_key, public_key, sign_minisign
 
     secret, public = generate_key()
     assert public_key(secret) == public

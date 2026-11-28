@@ -3,8 +3,8 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from matrixd.config.models import DisplayConfig
-from matrixd.layout import LayoutError, build_layout, render_identify
+from pixelwand.config.models import DisplayConfig
+from pixelwand.layout import LayoutError, build_layout, render_identify
 
 
 def display(panels: list[dict], **hardware: object) -> DisplayConfig:

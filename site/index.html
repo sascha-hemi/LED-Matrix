@@ -91,9 +91,9 @@
         <h3>Am Rechner ausprobieren</h3>
         <p>Ohne Panels: Die Weboberfläche zeigt eine Live-Vorschau mit Beispielwerten.</p>
         <pre><code>git clone https://github.com/{{repo}}.git
-cd LED-Matrix
+cd pixelwand
 uv sync
-uv run matrixd run</code></pre>
+uv run pixelwand run</code></pre>
         <p>Danach <code>http://127.0.0.1:8080</code> öffnen.</p>
       </li>
       <li>
@@ -105,8 +105,8 @@ uv run matrixd run</code></pre>
       <li>
         <h3>Mit Home Assistant verbinden</h3>
         <p>Token eintragen, Zertifikate ausstellen, MQTT einschalten.</p>
-        <pre><code>matrixd pki init --cn matrixd-wohnzimmer
-matrixd mqtt test</code></pre>
+        <pre><code>pixelwand pki init --cn pixelwand-wohnzimmer
+pixelwand mqtt test</code></pre>
         <p>Schritt für Schritt in der <a href="https://github.com/{{repo}}/blob/main/docs/home-assistant.md">Home-Assistant-Anleitung</a>.</p>
       </li>
     </ol>

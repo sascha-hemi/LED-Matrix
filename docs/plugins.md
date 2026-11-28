@@ -1,6 +1,6 @@
 # Plugin-System & Store
 
-matrixd wird über **Plugins** erweitert: Animationen, Widgets, Dashboards, Übergänge,
+Pixelwand wird über **Plugins** erweitert: Animationen, Widgets, Dashboards, Übergänge,
 Icon- und Font-Pakete sowie Integrationen. Plugins lassen sich in der Web-UI über einen **Store**
 suchen, installieren, aktualisieren und entfernen, ohne den Dienst neu zu starten.
 
@@ -17,7 +17,7 @@ suchen, installieren, aktualisieren und entfernen, ohne den Dienst neu zu starte
 | Prüfung von SHA-256 und minisign-Signatur des Index | umgesetzt |
 | Plugin-Host-Prozess mit Shared Memory, Neustart nach Absturz, gefilterte HA-Zustände | umgesetzt |
 | Store in Web-UI und CLI, lokale Quellen und entfernte Indizes | umgesetzt |
-| Vorlage für neue Plugins (`matrixd plugin new`) | umgesetzt |
+| Vorlage für neue Plugins (`pixelwand plugin new`) | umgesetzt |
 | Fünf offizielle Plugins: Regenbogen, Polarlicht, Schneefall, Wortuhr, Smart-Home-Icons | umgesetzt |
 | Betriebssystem-Sandbox für Plugin-Hosts (eigener Benutzer, Netzwerkfilter, Speicher-/CPU-Limits) | **offen** |
 | Offizieller Index mit Projektseite (GitHub Pages), gebaut aus `store/plugins/` | umgesetzt, Signatur braucht noch den Schlüssel (siehe [site.md](site.md)) |
@@ -70,11 +70,11 @@ weather-pro/
 id          = "de.example.weather-pro"     # Reverse-DNS, global eindeutig
 name        = "Weather Pro"
 version     = "1.2.0"                      # SemVer
-api         = ">=1.0,<2.0"                 # kompatible matrixd-Plugin-API
+api         = ">=1.0,<2.0"                 # kompatible pixelwand-Plugin-API
 description = "Wetter-Widget mit 5-Tage-Vorhersage und animierten Icons"
 authors     = ["Jane Doe"]
 license     = "MIT"
-homepage    = "https://github.com/example/matrixd-weather-pro"
+homepage    = "https://github.com/example/pixelwand-weather-pro"
 categories  = ["widget", "weather"]
 min_canvas  = [64, 64]                     # kleinste sinnvolle Fläche
 
@@ -106,7 +106,7 @@ Die Web-UI erzeugt daraus automatisch ein Formular, die YAML-Config wird gegen d
 Code von Dritten läuft **nicht im Hauptprozess**:
 
 ```
-┌──────────────── matrixd (Kern) ─────────────────┐        ┌──── Plugin-Host (je Plugin) ────┐
+┌──────────────── pixelwand (Kern) ─────────────────┐        ┌──── Plugin-Host (je Plugin) ────┐
 │ Compositor ── Shared-Memory-Framebuffer ◀───────┼────────┼── Szene/Widget rendert hinein  │
 │ Plugin-Manager ◀──── RPC (JSON über Pipes)  ────┼───────▶│ SDK: ctx.ha, ctx.config, ...   │
 │ Berechtigungs-Proxy (HA, Netz, Dateien)         │        │ eigene Abhängigkeiten           │
@@ -132,12 +132,12 @@ Code von Dritten läuft **nicht im Hauptprozess**:
 
 ---
 
-## 4. SDK (`matrixd-sdk`)
+## 4. SDK (`pixelwand-sdk`)
 
 Eigenes, schlankes Python-Paket mit **stabiler, versionierter API** (SemVer, `api = "1.x"`):
 
 ```python
-from matrixd_sdk import Canvas, ComponentConfig, Scene
+from pixelwand_sdk import Canvas, ComponentConfig, Scene
 
 
 class PlasmaDeluxe(Scene):
@@ -156,8 +156,8 @@ Bestandteile des SDK:
 - Basisklassen `Scene`, `Widget`, `Transition`, `Integration`
 - `Canvas` (numpy-Array plus Zeichenhelfer, Fonts, Icons)
 - `Context`: `ctx.ha.state()`, `ctx.ha.subscribe()`, `ctx.http` (Proxy), `ctx.storage`, `ctx.log`, `ctx.assets`
-- **Dev-Tools:** `matrixd plugin new` (Vorlage), `matrixd plugin run` (Simulator auf Mac/PC mit
-  Fake-HA-States), `matrixd plugin test` (Snapshot-Tests), `matrixd plugin validate`, `matrixd plugin pack`
+- **Dev-Tools:** `pixelwand plugin new` (Vorlage), `pixelwand plugin run` (Simulator auf Mac/PC mit
+  Fake-HA-States), `pixelwand plugin test` (Snapshot-Tests), `pixelwand plugin validate`, `pixelwand plugin pack`
 
 ---
 
@@ -166,7 +166,7 @@ Bestandteile des SDK:
 ### Aufbau: Git-basierter Index, ähnlich wie bei HACS oder Homebrew-Taps
 
 - Jedes Plugin liegt in einem **eigenen Git-Repository**. Releases enthalten die `.mxp`-Datei.
-- Ein **Index-Repository** (`matrixd-plugins/index`) enthält pro Plugin eine kleine
+- Ein **Index-Repository** (`pixelwand-plugins/index`) enthält pro Plugin eine kleine
   YAML-Datei (Repo-URL, Kategorie, Maintainer). Neue Plugins werden per Pull Request eingereicht.
 - **CI im Index-Repo** baut daraus regelmäßig eine `index.json` und veröffentlicht sie, z. B. über GitHub Pages:
   - prüft das Manifest, das Schema und die API-Kompatibilität,
@@ -176,11 +176,11 @@ Bestandteile des SDK:
   lokale Ordner und direkte Git-URLs (für Entwicklung).
 
 ```yaml
-# config/matrixd.yaml
+# config/pixelwand.yaml
 plugins:
   sources:
-    - { name: official, url: https://matrixd-plugins.github.io/index/index.json, key: RWQ... }
-    - { name: local, path: /home/matrixd/dev-plugins }
+    - { name: official, url: https://pixelwand-plugins.github.io/index/index.json, key: RWQ... }
+    - { name: local, path: /home/pixelwand/dev-plugins }
   isolate: true                # Code-Plugins in eigenen Prozessen ausführen
 ```
 
@@ -204,13 +204,13 @@ plugins:
 ### CLI
 
 ```bash
-matrixd plugin search fire
-matrixd plugin install de.example.weather-pro
-matrixd plugin outdated
-matrixd plugin update --all
-matrixd plugin rollback de.example.weather-pro
-matrixd plugin remove de.example.weather-pro
-matrixd plugin list
+pixelwand plugin search fire
+pixelwand plugin install de.example.weather-pro
+pixelwand plugin outdated
+pixelwand plugin update --all
+pixelwand plugin rollback de.example.weather-pro
+pixelwand plugin remove de.example.weather-pro
+pixelwand plugin list
 ```
 
 ---
@@ -219,7 +219,7 @@ matrixd plugin list
 
 ### Richtlinie
 
-In `config/matrixd.yaml`:
+In `config/pixelwand.yaml`:
 
 ```yaml
 plugins:
@@ -261,9 +261,9 @@ Szene übersprungen und der Plugin-Prozess neu gestartet; zurückrollen kannst d
 | Weg | Funktion |
 |---|---|
 | Web-UI, Reiter „Plugins“ | Verfügbare Updates, „Jetzt nach Updates suchen“, Aktualisieren, „Vorherige Version“, Verlauf |
-| `matrixd plugin outdated` | Verfügbare Updates anzeigen |
-| `matrixd plugin update <id>` / `--all` | Aktualisieren (mit Healthcheck und Zurückrollen) |
-| `matrixd plugin rollback <id>` | Auf die vorherige Version zurück |
+| `pixelwand plugin outdated` | Verfügbare Updates anzeigen |
+| `pixelwand plugin update <id>` / `--all` | Aktualisieren (mit Healthcheck und Zurückrollen) |
+| `pixelwand plugin rollback <id>` | Auf die vorherige Version zurück |
 | Home Assistant | Je Plugin eine `update`-Entity mit installierter und neuester Version und Installieren-Knopf |
 
 Über Home Assistant lassen sich nur Updates ohne zusätzliche Berechtigungen einspielen.
@@ -271,7 +271,7 @@ Szene übersprungen und der Plugin-Prozess neu gestartet; zurückrollen kannst d
 ## 7. Verzeichnisse auf dem Gerät
 
 ```
-/var/lib/matrixd/
+/var/lib/pixelwand/
 ├── plugins/
 │   └── de.example.weather-pro/
 │       ├── 1.2.0/            # aktive Version
@@ -286,7 +286,7 @@ Szene übersprungen und der Plugin-Prozess neu gestartet; zurückrollen kannst d
 
 ## 8. Versionierung der API
 
-- `matrixd-sdk` folgt SemVer. Breaking Changes nur mit neuer Major-Version.
+- `pixelwand-sdk` folgt SemVer. Breaking Changes nur mit neuer Major-Version.
 - Der Kern unterstützt die **aktuelle und die vorherige Major-API** parallel, mit Übergangsfrist.
 - Der Store zeigt nur kompatible Versionen an. Inkompatible Plugins werden beim Kern-Update
   markiert statt stillschweigend kaputtzugehen.

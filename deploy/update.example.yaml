@@ -1,8 +1,8 @@
-# Updates für matrixd selbst. Nach /etc/matrixd/update.yaml kopieren (Besitzer root, Rechte 644).
+# Updates für Pixelwand selbst. Nach /etc/pixelwand/update.yaml kopieren (Besitzer root, Rechte 644).
 # Ohne diese Datei sind Updates abgeschaltet.
 
 # Signierte Release-Liste (https) oder ein lokaler Pfad, z. B. auf einem NAS oder USB-Stick
-manifest_url: https://example.org/matrixd/releases.json
+manifest_url: https://example.org/pixelwand/releases.json
 
 # Öffentlicher minisign-Schlüssel, mit dem releases.json signiert ist. Für https Pflicht.
 key: RWQ...

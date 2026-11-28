@@ -1,17 +1,17 @@
 [plugin]
-id          = "dev.matrixd.rainbow"
+id          = "dev.pixelwand.rainbow"
 name        = "Regenbogen"
 version     = "1.0.0"
 api         = ">=1.0,<2.0"
 description = "Wandernder Farbverlauf in einstellbarer Richtung und Geschwindigkeit"
-authors     = ["matrixd"]
+authors     = ["Pixelwand"]
 license     = "MIT"
-homepage    = "https://github.com/sascha-hemi/LED-Matrix/tree/main/store/plugins/rainbow"
+homepage    = "https://github.com/sascha-hemi/pixelwand/tree/main/store/plugins/rainbow"
 categories  = ["animation"]
 min_canvas  = [16, 16]
 
 [[components]]
 type = "scene"
 id = "rainbow"
-entry = "matrixd_rainbow:RainbowScene"
+entry = "pixelwand_rainbow:RainbowScene"
 description = "Diagonaler Regenbogen"

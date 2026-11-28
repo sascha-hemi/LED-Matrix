@@ -1,0 +1,30 @@
+[Unit]
+Description=Pixelwand LED-Matrix-Steuerung
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=notify
+# hzeller/rpi-rgb-led-matrix braucht Root für die GPIO-Initialisierung und gibt die Rechte danach ab
+User=root
+WorkingDirectory=/opt/pixelwand
+# Updates von Pixelwand übernimmt pixelwand-update.service; der Dienst liest dessen Ergebnis
+Environment=PIXELWAND_UPDATE_HELPER=systemd
+Environment=PIXELWAND_UPDATE_STATE=/var/lib/pixelwand-update
+ExecStart=/opt/pixelwand/.venv/bin/pixelwand run --config /etc/pixelwand/config
+Restart=on-failure
+RestartSec=3
+WatchdogSec=20
+NotifyAccess=main
+Nice=-5
+
+# Härtung
+NoNewPrivileges=true
+ProtectHome=true
+PrivateTmp=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ReadWritePaths=/var/lib/pixelwand /etc/pixelwand/config
+
+[Install]
+WantedBy=multi-user.target

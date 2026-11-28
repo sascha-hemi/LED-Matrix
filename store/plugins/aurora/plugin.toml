@@ -1,17 +1,17 @@
 [plugin]
-id          = "dev.matrixd.aurora"
+id          = "dev.pixelwand.aurora"
 name        = "Polarlicht"
 version     = "1.0.0"
 api         = ">=1.0,<2.0"
 description = "Ruhige Polarlicht-Schleier über einem Sternenhimmel"
-authors     = ["matrixd"]
+authors     = ["Pixelwand"]
 license     = "MIT"
-homepage    = "https://github.com/sascha-hemi/LED-Matrix/tree/main/store/plugins/aurora"
+homepage    = "https://github.com/sascha-hemi/pixelwand/tree/main/store/plugins/aurora"
 categories  = ["animation", "ambient"]
 min_canvas  = [32, 32]
 
 [[components]]
 type = "scene"
 id = "aurora"
-entry = "matrixd_aurora:AuroraScene"
+entry = "pixelwand_aurora:AuroraScene"
 description = "Polarlicht mit Sternen"

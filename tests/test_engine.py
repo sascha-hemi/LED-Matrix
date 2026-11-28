@@ -4,11 +4,11 @@ from datetime import datetime
 from pathlib import Path
 
 from conftest import make_config
-from matrixd.config.models import Rule
-from matrixd.engine.rules import RuleEngine, parse_payload
-from matrixd.engine.scheduler import Scheduler
-from matrixd.engine.state import StateCache
-from matrixd.engine.templates import HAAccess
+from pixelwand.config.models import Rule
+from pixelwand.engine.rules import RuleEngine, parse_payload
+from pixelwand.engine.scheduler import Scheduler
+from pixelwand.engine.state import StateCache
+from pixelwand.engine.templates import HAAccess
 
 
 class Clock:
@@ -209,8 +209,8 @@ def test_initial_state_does_not_fire(cache: StateCache):
 
 
 def test_event_trigger_passes_payload(cache: StateCache):
-    rec = rules(cache, {"trigger": {"event": "matrixd_notify"}, "action": {"notify": "{{ trigger.event.data }}"}})
-    cache.fire_event("matrixd_notify", {"text": "Hallo", "icon": "bell"})
+    rec = rules(cache, {"trigger": {"event": "pixelwand_notify"}, "action": {"notify": "{{ trigger.event.data }}"}})
+    cache.fire_event("pixelwand_notify", {"text": "Hallo", "icon": "bell"})
     assert rec.calls == [("notify", {"text": "Hallo", "icon": "bell", "priority": 5})]
 
 

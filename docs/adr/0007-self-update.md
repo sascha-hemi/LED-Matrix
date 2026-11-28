@@ -1,11 +1,11 @@
-# ADR-0007: Updates für matrixd über signierte Pakete und einen privilegierten Helfer
+# ADR-0007: Updates für Pixelwand über signierte Pakete und einen privilegierten Helfer
 
 - **Status:** Akzeptiert
 - **Datum:** 2026-11-28
 
 ## Kontext
 
-matrixd soll sich aus Home Assistant heraus aktualisieren lassen. Der Dienst startet als root (GPIO),
+Pixelwand soll sich aus Home Assistant heraus aktualisieren lassen. Der Dienst startet als root (GPIO),
 gibt die Rechte danach ab und führt Plugins von Dritten aus. Er darf deshalb weder seine eigene
 Installation verändern noch bestimmen können, welcher Code als root installiert wird.
 
@@ -15,7 +15,7 @@ Installation verändern noch bestimmen können, welcher Code als root installier
   samt SHA-256.
 - Der Dienst prüft nur auf neue Versionen und legt eine Anforderungsdatei ab.
 - Ein eigener systemd-Dienst (root, ausgelöst über eine Path-Unit) führt das Update aus. Er liest Quelle
-  und Schlüssel ausschließlich aus `/etc/matrixd/update.yaml` (root) und ignoriert den Inhalt der Anforderung.
+  und Schlüssel ausschließlich aus `/etc/pixelwand/update.yaml` (root) und ignoriert den Inhalt der Anforderung.
 - Vor dem Neustart wird die neue Version gegen die vorhandene Konfiguration getestet, nach dem Neustart
   45 Sekunden beobachtet. Bei Fehlern werden die gesicherten Paketordner wiederhergestellt.
 - Installiert wird nur auf Anforderung, nie automatisch.

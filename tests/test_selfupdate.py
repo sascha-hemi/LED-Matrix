@@ -8,11 +8,11 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-import matrixd
+import pixelwand
 from conftest import make_config
-from matrixd import selfupdate
-from matrixd.integrations.mqtt import MqttBridge
-from matrixd.selfupdate import (
+from pixelwand import selfupdate
+from pixelwand.integrations.mqtt import MqttBridge
+from pixelwand.selfupdate import (
     Release,
     SelfUpdateError,
     SelfUpdateService,
@@ -30,8 +30,8 @@ from matrixd.selfupdate import (
 )
 from test_plugins import minisign
 
-CURRENT = matrixd.__version__
-WHEEL = "matrixd-9.0.0-py3-none-any.whl"
+CURRENT = pixelwand.__version__
+WHEEL = "pixelwand-9.0.0-py3-none-any.whl"
 
 
 def publish(
@@ -39,7 +39,7 @@ def publish(
 ) -> UpdateSettings:
     """Legt ein Paket und eine Release-Liste in ``directory`` ab."""
     directory.mkdir(parents=True, exist_ok=True)
-    name = f"matrixd-{version}-py3-none-any.whl"
+    name = f"pixelwand-{version}-py3-none-any.whl"
     (directory / name).write_bytes(content)
     manifest = directory / "releases.json"
     data = json.loads(manifest.read_text()) if manifest.exists() else {"releases": []}
@@ -125,7 +125,7 @@ async def test_download_checks_hash_and_name(tmp_path: Path):
 def test_add_release_builds_sorted_manifest(tmp_path: Path):
     manifest = tmp_path / "releases.json"
     for version in ("0.3.0", "0.2.0", "0.3.0"):
-        wheel = tmp_path / f"matrixd-{version}-py3-none-any.whl"
+        wheel = tmp_path / f"pixelwand-{version}-py3-none-any.whl"
         wheel.write_bytes(version.encode())
         add_release(manifest, wheel, None, f"Version {version}", ">=3.11", "2026-12-01")
     releases = parse_manifest(manifest.read_bytes())
@@ -140,26 +140,31 @@ def test_add_release_builds_sorted_manifest(tmp_path: Path):
 
 def fake_site(tmp_path: Path, version: str = CURRENT) -> Path:
     site = tmp_path / "site-packages"
-    for name in ("matrixd", "matrixd_sdk"):
+    for name in ("pixelwand", "pixelwand_sdk"):
         (site / name).mkdir(parents=True)
         (site / name / "__init__.py").write_text(f"version = '{version}'\n")
-    (site / f"matrixd-{version}.dist-info").mkdir()
+    (site / f"pixelwand-{version}.dist-info").mkdir()
     (site / "numpy").mkdir()
     return site
 
 
 def installed(site: Path) -> str:
-    return (site / "matrixd" / "__init__.py").read_text().split("'")[1]
+    return (site / "pixelwand" / "__init__.py").read_text().split("'")[1]
 
 
-def test_backup_and_restore_only_touch_matrixd(tmp_path: Path):
+def test_backup_and_restore_only_touch_pixelwand(tmp_path: Path):
     site = fake_site(tmp_path)
     backup_install(site, tmp_path / "backup")
-    (site / "matrixd" / "__init__.py").write_text("version = '9.0.0'\n")
-    (site / f"matrixd-{CURRENT}.dist-info").rename(site / "matrixd-9.0.0.dist-info")
+    (site / "pixelwand" / "__init__.py").write_text("version = '9.0.0'\n")
+    (site / f"pixelwand-{CURRENT}.dist-info").rename(site / "pixelwand-9.0.0.dist-info")
     restore_install(site, tmp_path / "backup")
     assert installed(site) == CURRENT
-    assert sorted(p.name for p in site.iterdir()) == ["matrixd", f"matrixd-{CURRENT}.dist-info", "matrixd_sdk", "numpy"]
+    assert sorted(p.name for p in site.iterdir()) == [
+        "numpy",
+        "pixelwand",
+        f"pixelwand-{CURRENT}.dist-info",
+        "pixelwand_sdk",
+    ]
 
 
 class FakeUpdater(Updater):
@@ -173,8 +178,8 @@ class FakeUpdater(Updater):
         if self.install_error:
             raise SelfUpdateError(self.install_error)
         version = wheel.name.split("-")[1]
-        (self.site / "matrixd" / "__init__.py").write_text(f"version = '{version}'\n")
-        (self.site / f"matrixd-{self.current}.dist-info").rename(self.site / f"matrixd-{version}.dist-info")
+        (self.site / "pixelwand" / "__init__.py").write_text(f"version = '{version}'\n")
+        (self.site / f"pixelwand-{self.current}.dist-info").rename(self.site / f"pixelwand-{version}.dist-info")
 
     def health_check(self, version: str) -> str | None:
         return self.health
@@ -211,8 +216,8 @@ def test_failed_health_check_restores_previous_version(tmp_path: Path):
     result = helper.apply()
     assert not result.ok and result.rolled_back and "Zurückgerollt" in result.message
     assert installed(helper.site) == CURRENT
-    assert (helper.site / f"matrixd-{CURRENT}.dist-info").is_dir() and not (
-        helper.site / "matrixd-9.0.0.dist-info"
+    assert (helper.site / f"pixelwand-{CURRENT}.dist-info").is_dir() and not (
+        helper.site / "pixelwand-9.0.0.dist-info"
     ).exists()
     assert helper.restarts == 1  # alte Version wird wieder gestartet
 
@@ -302,21 +307,21 @@ class Core:
         self.requests += 1
 
 
-async def test_mqtt_update_entity_for_matrixd(tmp_path: Path):
+async def test_mqtt_update_entity_for_pixelwand(tmp_path: Path):
     updates = service(tmp_path, publish(tmp_path / "quelle", notes="Fehlerbehebungen"))
     core = Core(updates)
     config = make_config(tmp_path, mqtt={"host": "broker", "device_id": "wz", "allow_insecure": True})
     bridge = MqttBridge(config, lambda: None, lambda: None, core)  # type: ignore[arg-type, return-value]
     topic, payload = bridge.self_update_discovery()
-    assert topic == "homeassistant/update/wz/matrixd/config"
-    assert (payload["state_topic"], payload["command_topic"]) == ("matrixd/wz/update", "matrixd/wz/set/self_update")
+    assert topic == "homeassistant/update/wz/pixelwand/config"
+    assert (payload["state_topic"], payload["command_topic"]) == ("pixelwand/wz/update", "pixelwand/wz/set/self_update")
     assert bridge.self_update_state()["latest_version"] == CURRENT
     with pytest.raises(KeyError, match="kein Update"):
-        bridge.handle("matrixd/wz/set/self_update", "install")
+        bridge.handle("pixelwand/wz/set/self_update", "install")
     await updates.check()
     state = bridge.self_update_state()
     assert (state["installed_version"], state["latest_version"], state["in_progress"]) == (CURRENT, "9.0.0", False)
-    bridge.handle("matrixd/wz/set/self_update", "install")
+    bridge.handle("pixelwand/wz/set/self_update", "install")
     assert core.requests == 1
     assert (
         "nicht eingerichtet"
@@ -330,13 +335,13 @@ def test_web_self_update_endpoints(tmp_path: Path):
     import shutil
 
     from conftest import ROOT
-    from matrixd.app import App
-    from matrixd.web.server import create_app
+    from pixelwand.app import App
+    from pixelwand.web.server import create_app
 
     config_dir = tmp_path / "config"
     config_dir.mkdir()
     shutil.copy(ROOT / "config" / "display.yaml", config_dir / "display.yaml")
-    (config_dir / "matrixd.yaml").write_text("plugins: {data_dir: var}\n")
+    (config_dir / "pixelwand.yaml").write_text("plugins: {data_dir: var}\n")
     settings = publish(tmp_path / "quelle", notes="Neu")
     (tmp_path / "update.yaml").write_text(json.dumps(settings.model_dump()))
     core = App(config_dir)

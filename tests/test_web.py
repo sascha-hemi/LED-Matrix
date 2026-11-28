@@ -8,8 +8,8 @@ import yaml
 from fastapi.testclient import TestClient
 
 from conftest import ROOT
-from matrixd.app import App, history_entities
-from matrixd.web.server import create_app
+from pixelwand.app import App, history_entities
+from pixelwand.web.server import create_app
 
 
 @pytest.fixture
@@ -21,7 +21,7 @@ def core(tmp_path: Path):
     scenes = yaml.safe_load((ROOT / "config" / "scenes.yaml").read_text())
     scenes["scenes"] = {k: v for k, v in scenes["scenes"].items() if v["type"].startswith("core.")}
     (config_dir / "scenes.yaml").write_text(yaml.safe_dump(scenes, allow_unicode=True))
-    (config_dir / "matrixd.yaml").write_text("plugins: {data_dir: var}\n")
+    (config_dir / "pixelwand.yaml").write_text("plugins: {data_dir: var}\n")
     application = App(config_dir)
     yield application
     application.player.close()
@@ -100,8 +100,8 @@ def test_preview_stream_delivers_frames(core: App, client: TestClient):
 
 def test_plugins_and_store_listing(client: TestClient):
     plugins = client.get("/api/plugins").json()
-    assert plugins[0]["id"] == "dev.matrixd.core" and plugins[0]["bundled"]
-    assert client.delete("/api/plugins/dev.matrixd.core").status_code == 400
+    assert plugins[0]["id"] == "dev.pixelwand.core" and plugins[0]["bundled"]
+    assert client.delete("/api/plugins/dev.pixelwand.core").status_code == 400
     assert client.get("/api/store").json()["entries"] == []
     assert client.post("/api/store/install", json={"id": "nix"}).status_code == 404
 

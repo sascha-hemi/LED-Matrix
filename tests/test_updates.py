@@ -9,15 +9,15 @@ import yaml
 from fastapi.testclient import TestClient
 
 from conftest import ROOT, make_config
-from matrixd.app import App
-from matrixd.config.models import Config
-from matrixd.engine.state import StateCache
-from matrixd.integrations.mqtt import MqttBridge
-from matrixd.plugins import PluginManager
-from matrixd.plugins.manifest import Permissions
-from matrixd.plugins.scaffold import create_plugin
-from matrixd.plugins.updates import PermissionsRequired, UpdateError, UpdateService, permissions_added
-from matrixd.web.server import create_app
+from pixelwand.app import App
+from pixelwand.config.models import Config
+from pixelwand.engine.state import StateCache
+from pixelwand.integrations.mqtt import MqttBridge
+from pixelwand.plugins import PluginManager
+from pixelwand.plugins.manifest import Permissions
+from pixelwand.plugins.scaffold import create_plugin
+from pixelwand.plugins.updates import PermissionsRequired, UpdateError, UpdateService, permissions_added
+from pixelwand.web.server import create_app
 
 PLUGIN = "de.test.demo"
 SCENE = f"{PLUGIN}/example"
@@ -161,7 +161,7 @@ async def test_scene_that_fails_to_render_is_rolled_back(tmp_path: Path, isolate
         assert harness.installed == "0.1.0"
         # Die alte Version zeichnet danach wieder
         scene = harness.manager.create("scene", SCENE, {}, (64, 64))
-        from matrixd_sdk import Canvas
+        from pixelwand_sdk import Canvas
 
         canvas = Canvas.new(64, 64)
         scene.render(canvas, 0.0, 0.0)
@@ -256,12 +256,12 @@ async def test_mqtt_exposes_update_entities(harness: Harness, tmp_path: Path):
     assert "zusätzliche Berechtigungen" in state["release_summary"]
     topic, payload = bridge.plugin_discovery(PLUGIN, "Demo")
     assert topic == "homeassistant/update/wz/plugin_de_test_demo/config"
-    assert payload["command_topic"] == f"matrixd/wz/set/plugin_update/{PLUGIN}"
-    assert payload["state_topic"] == "matrixd/wz/plugins/plugin_de_test_demo"
+    assert payload["command_topic"] == f"pixelwand/wz/set/plugin_update/{PLUGIN}"
+    assert payload["state_topic"] == "pixelwand/wz/plugins/plugin_de_test_demo"
     bridge.handle(payload["command_topic"], "install")
     assert core.requested == [PLUGIN]
     with pytest.raises(KeyError):
-        bridge.handle("matrixd/wz/set/plugin_update/gibt.es.nicht", "install")
+        bridge.handle("pixelwand/wz/set/plugin_update/gibt.es.nicht", "install")
 
 
 # --- Web-API -------------------------------------------------------------------------
@@ -274,7 +274,7 @@ def test_web_update_and_rollback(tmp_path: Path):
     config_dir.mkdir()
     shutil.copy(ROOT / "config" / "display.yaml", config_dir / "display.yaml")
     (config_dir / "scenes.yaml").write_text(yaml.safe_dump({"scenes": {"clock": {"type": "core.clock"}}}))
-    (config_dir / "matrixd.yaml").write_text(
+    (config_dir / "pixelwand.yaml").write_text(
         yaml.safe_dump({"plugins": {"data_dir": "var", "sources": [{"name": "lokal", "path": str(source)}]}})
     )
     core = App(config_dir)
@@ -304,7 +304,7 @@ def test_web_update_and_rollback(tmp_path: Path):
 
         assert client.post(f"/api/plugins/{PLUGIN}/rollback").json()["version"] == "0.1.0"
         assert client.post(f"/api/plugins/{PLUGIN}/update", json={}).status_code == 409
-        assert client.post("/api/plugins/dev.matrixd.core/update", json={}).status_code == 400
+        assert client.post("/api/plugins/dev.pixelwand.core/update", json={}).status_code == 400
     finally:
         core.player.close()
         core.plugins.shutdown()

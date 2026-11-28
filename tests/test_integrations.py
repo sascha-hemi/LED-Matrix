@@ -8,11 +8,11 @@ from pathlib import Path
 import pytest
 
 from conftest import make_config
-from matrixd.config.models import MqttTls
-from matrixd.core.player import Player
-from matrixd.integrations import pki
-from matrixd.integrations.mqtt import MqttBridge, build_discovery
-from matrixd.integrations.tls import build_mqtt_ssl_context, certificate_expiry, certificate_subject
+from pixelwand.config.models import MqttTls
+from pixelwand.core.player import Player
+from pixelwand.integrations import pki
+from pixelwand.integrations.mqtt import MqttBridge, build_discovery
+from pixelwand.integrations.tls import build_mqtt_ssl_context, certificate_expiry, certificate_subject
 
 MQTT = {"host": "broker.test", "device_id": "wohnzimmer", "allow_insecure": True}
 
@@ -21,7 +21,7 @@ def make_pki(tmp_path: Path) -> dict[str, Path]:
     """Eigene CA, Broker-Zertifikat für localhost und Client-Zertifikat."""
     ca, device, broker = tmp_path / "ca", tmp_path / "device", tmp_path / "broker"
     pki.create_ca(ca)
-    pki.create_key_and_csr(device, "matrixd-wohnzimmer")
+    pki.create_key_and_csr(device, "pixelwand-wohnzimmer")
     pki.sign_csr(device / "client.csr", ca, device / "client.crt")
     pki.create_key_and_csr(broker, "broker", name="broker")
     pki.sign_csr(broker / "broker.csr", ca, broker / "broker.crt", server=True, san=["localhost", "127.0.0.1"])
@@ -36,7 +36,7 @@ def make_pki(tmp_path: Path) -> dict[str, Path]:
 def test_key_is_private_and_csr_cannot_be_overwritten(tmp_path: Path):
     files = make_pki(tmp_path)
     assert files["key"].stat().st_mode & 0o777 == 0o600
-    assert certificate_subject(files["cert"]) == "matrixd-wohnzimmer"
+    assert certificate_subject(files["cert"]) == "pixelwand-wohnzimmer"
     assert certificate_expiry(files["cert"]) is not None
     with pytest.raises(pki.PkiError, match="existiert bereits"):
         pki.create_key_and_csr(tmp_path / "device", "x")
@@ -87,7 +87,7 @@ async def test_mutual_tls_identifies_the_device(tmp_path: Path):
     files = make_pki(tmp_path)
     client = build_mqtt_ssl_context(MqttTls(ca_file=files["ca"], cert_file=files["cert"], key_file=files["key"]))
     assert client.minimum_version == ssl.TLSVersion.TLSv1_2
-    assert await _handshake(broker_context(files), client) == "matrixd-wohnzimmer"
+    assert await _handshake(broker_context(files), client) == "pixelwand-wohnzimmer"
 
 
 async def test_connection_without_client_certificate_is_refused(tmp_path: Path):
@@ -115,9 +115,9 @@ def test_discovery_describes_device_and_entities(tmp_path: Path):
     )
     discovery = build_discovery(config)
     light = discovery["homeassistant/light/wohnzimmer/display/config"]
-    assert light["command_topic"] == "matrixd/wohnzimmer/set/light"
-    assert light["availability_topic"] == "matrixd/wohnzimmer/availability"
-    assert light["device"]["identifiers"] == ["matrixd_wohnzimmer"]
+    assert light["command_topic"] == "pixelwand/wohnzimmer/set/light"
+    assert light["availability_topic"] == "pixelwand/wohnzimmer/availability"
+    assert light["device"]["identifiers"] == ["pixelwand_wohnzimmer"]
     assert discovery["homeassistant/select/wohnzimmer/scene/config"]["options"] == ["auto", "a", "b", "c"]
     assert discovery["homeassistant/number/wohnzimmer/max_power/config"]["max"] == 80
     assert "homeassistant/number/wohnzimmer/psu_a_max_power/config" in discovery
@@ -135,7 +135,7 @@ def bridge(tmp_path: Path, player: Player) -> tuple[MqttBridge, list[int]]:
 
 def test_mqtt_commands_control_the_player(tmp_path: Path, player: Player):
     mqtt, saved = bridge(tmp_path, player)
-    base = "matrixd/wohnzimmer/set/"
+    base = "pixelwand/wohnzimmer/set/"
     mqtt.handle(base + "light", '{"state": "ON", "brightness": 35}')
     assert (player.brightness, player.power_on) == (35, True)
     mqtt.handle(base + "light", "OFF")
@@ -158,16 +158,16 @@ def test_mqtt_commands_control_the_player(tmp_path: Path, player: Player):
 
 def test_mqtt_notify_and_invalid_commands(tmp_path: Path, player: Player):
     mqtt, _ = bridge(tmp_path, player)
-    mqtt.handle("matrixd/wohnzimmer/notify", '{"text": "Fertig", "priority": 9}')
+    mqtt.handle("pixelwand/wohnzimmer/notify", '{"text": "Fertig", "priority": 9}')
     player.set_power(True)
     player.tick()
     assert player.status()["source"] == "interrupt"
     with pytest.raises(KeyError):
-        mqtt.handle("matrixd/wohnzimmer/set/scene", "gibtsnicht")
+        mqtt.handle("pixelwand/wohnzimmer/set/scene", "gibtsnicht")
     with pytest.raises(KeyError):
-        mqtt.handle("matrixd/wohnzimmer/set/supply_power/fremd", "10")
+        mqtt.handle("pixelwand/wohnzimmer/set/supply_power/fremd", "10")
     with pytest.raises(ValueError):
-        mqtt.handle("matrixd/wohnzimmer/set/max_power", "viel")
+        mqtt.handle("pixelwand/wohnzimmer/set/max_power", "viel")
 
 
 def test_state_payload_matches_discovery_templates(tmp_path: Path, player: Player):

@@ -14,7 +14,7 @@
 | Typen | `mypy --strict` für `src/` und `sdk/` |
 | Tests | `pytest`; Szenen über Snapshot-Tests (gerenderte Frames gegen Referenzbilder) |
 | Commits | [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:` …) |
-| Versionierung | SemVer für Kern und `matrixd-sdk`; Änderungen in `CHANGELOG.md` |
+| Versionierung | SemVer für Kern und `pixelwand-sdk`; Änderungen in `CHANGELOG.md` |
 | Architektur | Größere Entscheidungen als ADR in `docs/adr/` |
 | Hooks | `pre-commit` führt ruff, mypy und Tests aus |
 

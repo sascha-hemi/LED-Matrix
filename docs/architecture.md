@@ -2,7 +2,7 @@
 
 ## 1. Überblick
 
-matrixd ist ein **einzelner Kernprozess** (Python, asyncio), der eine virtuelle Leinwand rendert
+Pixelwand ist ein **einzelner Kernprozess** (Python, asyncio), der eine virtuelle Leinwand rendert
 und auf einen oder mehrere Outputs schreibt. Inhalte liefern **Plugins**, auch die mitgelieferten.
 Zeit- und Ereignissteuerung übernehmen **Scheduler** und **Rule Engine**, die Daten kommen aus
 **Home Assistant**.
@@ -13,7 +13,7 @@ Zeit- und Ereignissteuerung übernehmen **Scheduler** und **Rule Engine**, die D
                     └───────────┬───────────────────────────────────┬────────────────┘
                                 │                                   │
 ┌───────────────────────────────▼───────────────────────────────────▼──────────────────┐
-│ matrixd-Kern                                                                         │
+│ pixelwand-Kern                                                                         │
 │                                                                                      │
 │  ┌────────────┐   ┌──────────────┐   ┌───────────────────┐   ┌────────────────────┐  │
 │  │ HA-Client  │──▶│  State-Cache │──▶│  Rule Engine      │──▶│  Scheduler /       │  │
@@ -121,7 +121,7 @@ der Netzteile sind frei konfigurierbar, die Limits zur Laufzeit über Web-UI, HA
   ([ADR-0006](adr/0006-mqtt-mtls.md), [home-assistant.md](home-assistant.md#mqtt-mit-tls-und-x509)).
 - **HA-WebSocket** über `wss://` mit Prüfung des Serverzertifikats (eigene CA möglich).
 - **Web-UI** optional über HTTPS mit eigenem Zertifikat, Zugang per Login oder Client-Zertifikat.
-- **Zertifikate, Schlüssel und Tokens** liegen unter `/etc/matrixd/pki/` bzw. `secrets.yaml`,
+- **Zertifikate, Schlüssel und Tokens** liegen unter `/etc/pixelwand/pki/` bzw. `secrets.yaml`,
   lesbar nur für den Dienstbenutzer. **Plugin-Hosts haben keinen Zugriff** darauf, sie
   sprechen nur über den Berechtigungs-Proxy des Kerns.
 
@@ -140,7 +140,7 @@ der Netzteile sind frei konfigurierbar, die Limits zur Laufzeit über Web-UI, HA
 LED-Matrix/
 ├── pyproject.toml
 ├── config/                  # display.yaml, scenes.yaml, playlists.yaml, plugins.yaml, secrets.yaml
-├── src/matrixd/
+├── src/pixelwand/
 │   ├── __main__.py          # CLI (Typer): run, plugin …, config validate
 │   ├── app.py               # Wiring, Lifecycle, Signal-Handling
 │   ├── config/              # pydantic-Modelle, Loader, Hot-Reload
@@ -151,7 +151,7 @@ LED-Matrix/
 │   ├── integrations/        # ha_ws, ha_history, mqtt_discovery
 │   ├── plugins/             # manager, registry, installer, host, sandbox, rpc, shm
 │   └── web/                 # FastAPI, Vorschau, Store-UI
-├── sdk/                     # matrixd-sdk (eigenes Paket, stabile Plugin-API)
+├── sdk/                     # pixelwand-sdk (eigenes Paket, stabile Plugin-API)
 ├── plugins/                 # mitgelieferte Plugins (core-scenes, core-widgets, core-icons)
 ├── deploy/                  # systemd-Units, install.sh, Boot-Konfiguration
 ├── tests/                   # unit/, integration/, snapshots/

@@ -3,9 +3,9 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from matrixd.config.models import DisplayConfig
-from matrixd.core.power import PowerLimiter, cie_duty
-from matrixd.layout import build_layout
+from pixelwand.config.models import DisplayConfig
+from pixelwand.core.power import PowerLimiter, cie_duty
+from pixelwand.layout import build_layout
 
 
 def setup(power: dict) -> tuple[PowerLimiter, np.ndarray]:

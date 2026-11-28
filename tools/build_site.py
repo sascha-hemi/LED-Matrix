@@ -2,7 +2,7 @@
 
 Aufruf: ``uv run python tools/build_site.py --out _site --base-url https://<name>.github.io/<repo>/``
 
-Ist die Umgebungsvariable ``MATRIXD_SIGNING_KEY`` gesetzt, werden Plugin-Index und Release-Liste signiert.
+Ist die Umgebungsvariable ``PIXELWAND_SIGNING_KEY`` gesetzt, werden Plugin-Index und Release-Liste signiert.
 """
 
 from __future__ import annotations
@@ -24,23 +24,23 @@ from typing import Any
 import numpy as np
 from PIL import Image, features
 
-import matrixd
-from matrixd.config import load_config
-from matrixd.config.models import PluginsConfig
-from matrixd.engine.state import StateCache
-from matrixd.plugins import PluginManager, load_manifest
-from matrixd.plugins.installer import pack, sha256_file
-from matrixd.plugins.manifest import CODE_TYPES
-from matrixd.plugins.signing import public_key, sign_minisign
-from matrixd.selfupdate import add_release
-from matrixd_sdk import Canvas
-from matrixd_sdk.icons import ICONS
+import pixelwand
+from pixelwand.config import load_config
+from pixelwand.config.models import PluginsConfig
+from pixelwand.engine.state import StateCache
+from pixelwand.plugins import PluginManager, load_manifest
+from pixelwand.plugins.installer import pack, sha256_file
+from pixelwand.plugins.manifest import CODE_TYPES
+from pixelwand.plugins.signing import public_key, sign_minisign
+from pixelwand.selfupdate import add_release
+from pixelwand_sdk import Canvas
+from pixelwand_sdk.icons import ICONS
 
 ROOT = Path(__file__).resolve().parents[1]
-PROJECT_NAME = "matrixd"  # Anzeigename der Seite; bei einer Umbenennung nur hier ändern
-REPOSITORY = "sascha-hemi/LED-Matrix"
+PROJECT_NAME = "Pixelwand"  # Anzeigename der Seite; bei einer Umbenennung nur hier ändern
+REPOSITORY = "sascha-hemi/pixelwand"
 PREVIEW_SIZE = (192, 128)
-SIGNING_KEY_ENV = "MATRIXD_SIGNING_KEY"
+SIGNING_KEY_ENV = "PIXELWAND_SIGNING_KEY"
 
 # Einstellungen, mit denen mitgelieferte Szenen für die Galerie gerendert werden
 CORE_DEMOS: dict[str, tuple[str, dict[str, Any]]] = {
@@ -139,7 +139,7 @@ def build(out: Path, base_url: str, release: bool, seconds: float, fps: int) -> 
     (out / "data").mkdir()
     base_url = base_url.rstrip("/") + "/"
 
-    work = Path(tempfile.mkdtemp(prefix="matrixd-site-"))
+    work = Path(tempfile.mkdtemp(prefix="pixelwand-site-"))
     cache = StateCache()
     dashboard_options = demo_states(cache, ROOT / "config")
     # Die Plugins stammen aus diesem Repository und werden für die Vorschau direkt geladen
@@ -148,7 +148,7 @@ def build(out: Path, base_url: str, release: bool, seconds: float, fps: int) -> 
     manager.discover()
 
     # --- Mitgelieferte Komponenten ------------------------------------------------
-    core = manager.plugins["dev.matrixd.core"]
+    core = manager.plugins["dev.pixelwand.core"]
     gallery = []
     for type_name, (title, options) in CORE_DEMOS.items():
         if type_name == "core.dashboard":
@@ -221,15 +221,15 @@ def build(out: Path, base_url: str, release: bool, seconds: float, fps: int) -> 
     index = out / "plugins" / "index.json"
     index.write_text(json.dumps({"plugins": entries}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-    # --- Release von matrixd ------------------------------------------------------
+    # --- Release von pixelwand ------------------------------------------------------
     releases = None
     if release:
         target = out / "releases"
         target.mkdir()
         subprocess.run(["uv", "build", "--wheel", "--quiet", "--out-dir", str(target)], cwd=ROOT, check=True)
-        wheel = next(target.glob("matrixd-*.whl"))
+        wheel = next(target.glob("pixelwand-*.whl"))
         releases = target / "releases.json"
-        add_release(releases, wheel, None, f"Version {matrixd.__version__}", ">=3.11", date.today().isoformat())
+        add_release(releases, wheel, None, f"Version {pixelwand.__version__}", ">=3.11", date.today().isoformat())
         for extra in target.iterdir():
             if extra.suffix not in (".whl", ".json"):
                 extra.unlink()
@@ -246,7 +246,7 @@ def build(out: Path, base_url: str, release: bool, seconds: float, fps: int) -> 
 
     site = {
         "name": PROJECT_NAME,
-        "version": matrixd.__version__,
+        "version": pixelwand.__version__,
         "repository": REPOSITORY,
         "base_url": base_url,
         "built": date.today().isoformat(),
@@ -259,7 +259,7 @@ def build(out: Path, base_url: str, release: bool, seconds: float, fps: int) -> 
     (out / "data" / "site.json").write_text(json.dumps(site, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     page = out / "index.html"
     html = page.read_text(encoding="utf-8")
-    for token, value in (("{{name}}", PROJECT_NAME), ("{{version}}", matrixd.__version__), ("{{repo}}", REPOSITORY)):
+    for token, value in (("{{name}}", PROJECT_NAME), ("{{version}}", pixelwand.__version__), ("{{repo}}", REPOSITORY)):
         html = html.replace(token, value)
     page.write_text(html, encoding="utf-8")
     (out / ".nojekyll").write_text("")
@@ -274,7 +274,7 @@ def main() -> int:
         "--base-url", required=True, help="Öffentliche Adresse der Seite; steht in den Paket-URLs des Index."
     )
     parser.add_argument(
-        "--no-release", action="store_true", help="Kein matrixd-Paket bauen und keine Release-Liste schreiben."
+        "--no-release", action="store_true", help="Kein pixelwand-Paket bauen und keine Release-Liste schreiben."
     )
     parser.add_argument("--seconds", type=float, default=4.0, help="Länge der Vorschau-Animationen.")
     parser.add_argument("--fps", type=int, default=10)

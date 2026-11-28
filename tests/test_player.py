@@ -6,13 +6,13 @@ import numpy as np
 import pytest
 
 from conftest import ROOT, make_config
-from matrixd.config import ConfigError, load_config
-from matrixd.core.player import Player
-from matrixd.engine.state import StateCache
-from matrixd.engine.templates import HAAccess
-from matrixd.layout import build_layout
-from matrixd.outputs.base import NullOutput, Output
-from matrixd.plugins import ComponentError, PluginManager
+from pixelwand.config import ConfigError, load_config
+from pixelwand.core.player import Player
+from pixelwand.engine.state import StateCache
+from pixelwand.engine.templates import HAAccess
+from pixelwand.layout import build_layout
+from pixelwand.outputs.base import NullOutput, Output
+from pixelwand.plugins import ComponentError, PluginManager
 
 
 class Capture(Output):
@@ -145,8 +145,8 @@ def test_mqtt_without_tls_needs_explicit_opt_in(tmp_path: Path):
 
 
 def test_umlauts_are_drawn_with_the_builtin_font():
-    from matrixd_sdk import Canvas
-    from matrixd_sdk.canvas import _plain_text
+    from pixelwand_sdk import Canvas
+    from pixelwand_sdk.canvas import _plain_text
 
     assert _plain_text("FÜNF vor ZWÖLF") == ("FUNF vor ZWOLF", [1, 11])
     assert _plain_text("Straße – 5 €")[0] == "Strasse - 5 EUR"

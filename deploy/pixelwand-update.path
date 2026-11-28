@@ -1,0 +1,9 @@
+[Unit]
+Description=Startet den Pixelwand Update-Helfer, sobald der Dienst ein Update anfordert
+
+[Path]
+PathExists=/var/lib/pixelwand/self-update/request
+Unit=pixelwand-update.service
+
+[Install]
+WantedBy=multi-user.target

@@ -1,17 +1,17 @@
 [plugin]
-id          = "dev.matrixd.wordclock"
+id          = "dev.pixelwand.wordclock"
 name        = "Wortuhr"
 version     = "1.0.0"
 api         = ">=1.0,<2.0"
 description = "Zeigt die Uhrzeit in Worten: ES IST FÜNF NACH HALB DREI"
-authors     = ["matrixd"]
+authors     = ["Pixelwand"]
 license     = "MIT"
-homepage    = "https://github.com/sascha-hemi/LED-Matrix/tree/main/store/plugins/wordclock"
+homepage    = "https://github.com/sascha-hemi/pixelwand/tree/main/store/plugins/wordclock"
 categories  = ["clock"]
 min_canvas  = [96, 80]
 
 [[components]]
 type = "scene"
 id = "wordclock"
-entry = "matrixd_wordclock:WordClockScene"
+entry = "pixelwand_wordclock:WordClockScene"
 description = "Deutsche Wortuhr im 11×10-Raster"

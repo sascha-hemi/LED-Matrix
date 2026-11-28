@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pixelwand</title>
+<style>
+  :root { --bg:#111418; --panel:#1a1f26; --line:#2a313b; --text:#e6e9ee; --muted:#8b95a3; --accent:#00c8ff; --danger:#ff5a5a; --ok:#3ddc84; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.45 system-ui, sans-serif; }
+  header { display:flex; align-items:center; gap:16px; padding:12px 16px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  header h1 { font-size:18px; margin:0; letter-spacing:.5px; }
+  nav { display:flex; gap:4px; }
+  nav button { background:none; border:0; color:var(--muted); padding:8px 12px; border-radius:6px; cursor:pointer; font:inherit; }
+  nav button.active { background:var(--panel); color:var(--text); }
+  .badges { margin-left:auto; display:flex; gap:8px; font-size:12px; flex-wrap:wrap; }
+  .badge { padding:3px 8px; border-radius:10px; background:var(--panel); color:var(--muted); }
+  .badge.ok { color:var(--ok); } .badge.bad { color:var(--danger); }
+  main { padding:16px; max-width:1100px; margin:0 auto; }
+  section { display:none; } section.active { display:block; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px; margin-bottom:14px; }
+  .card h2 { font-size:14px; margin:0 0 10px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:.6px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:14px; }
+  #preview { width:100%; image-rendering:pixelated; background:#000; border-radius:6px; display:block; }
+  label { display:block; font-size:12px; color:var(--muted); margin:8px 0 3px; }
+  select, input[type=text], input[type=number] { width:100%; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:6px; padding:7px 8px; font:inherit; }
+  input[type=range] { width:100%; }
+  button.btn { background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:6px; padding:7px 12px; cursor:pointer; font:inherit; }
+  button.btn:hover { border-color:var(--accent); }
+  button.primary { background:var(--accent); color:#00222c; border-color:var(--accent); font-weight:600; }
+  button.danger { color:var(--danger); }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .row > * { flex:1; } .row > .fix { flex:0 0 auto; }
+  .stat { display:flex; justify-content:space-between; padding:3px 0; border-bottom:1px dashed var(--line); font-size:13px; }
+  .stat span:first-child { color:var(--muted); }
+  .muted { color:var(--muted); font-size:13px; }
+  .error { color:var(--danger); font-size:13px; white-space:pre-wrap; }
+  #stage { position:relative; background:#000; border:1px solid var(--line); border-radius:6px; overflow:auto; touch-action:none; }
+  .pnl { position:absolute; border:2px solid var(--accent); background:rgba(0,200,255,.12); color:var(--text); font-size:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:grab; user-select:none; }
+  .pnl.sel { border-color:#ffd200; background:rgba(255,210,0,.18); }
+  .pnl b { font-size:18px; } .pnl .arrow { font-size:16px; line-height:1; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  td, th { text-align:left; padding:7px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; font-size:12px; }
+  .tag { font-size:11px; padding:1px 6px; border-radius:8px; background:var(--bg); color:var(--muted); margin-left:6px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>pixelwand</h1>
+  <nav>
+    <button data-tab="live" class="active">Live</button>
+    <button data-tab="layout">Layout</button>
+    <button data-tab="plugins">Plugins</button>
+    <button data-tab="store">Store</button>
+  </nav>
+  <div class="badges" id="badges"></div>
+</header>
+<main>
+  <section id="live" class="active">
+    <div class="card"><canvas id="preview" width="192" height="128"></canvas></div>
+    <div class="grid">
+      <div class="card">
+        <h2>Wiedergabe</h2>
+        <label for="scene">Szene anheften</label>
+        <select id="scene"></select>
+        <label for="playlist">Playlist</label>
+        <select id="playlist"></select>
+        <div class="row" style="margin-top:10px">
+          <button class="btn" id="next">Nächste Szene</button>
+          <button class="btn" id="power">Aus</button>
+        </div>
+        <label for="brightness">Helligkeit <span id="brightnessValue"></span></label>
+        <input type="range" id="brightness" min="1" max="100">
+      </div>
+      <div class="card">
+        <h2>Nachricht</h2>
+        <label for="msg">Text</label>
+        <input type="text" id="msg" placeholder="Waschmaschine fertig">
+        <div class="row">
+          <div><label for="msgIcon">Icon</label><input type="text" id="msgIcon" placeholder="bell"></div>
+          <div><label for="msgColor">Farbe</label><input type="text" id="msgColor" value="#00c8ff"></div>
+        </div>
+        <div class="row" style="margin-top:10px"><button class="btn primary" id="send">Anzeigen</button></div>
+      </div>
+      <div class="card">
+        <h2>Strombegrenzung</h2>
+        <div class="row"><label style="margin:0"><input type="checkbox" id="limitOn"> aktiv</label></div>
+        <label for="limitTotal">Gesamtlimit (W)</label>
+        <input type="number" id="limitTotal" min="1" step="1">
+        <div id="supplies"></div>
+        <div class="row" style="margin-top:10px"><button class="btn" id="limitSave">Übernehmen</button></div>
+        <p class="muted" id="powerNow"></p>
+      </div>
+      <div class="card">
+        <h2>Status</h2>
+        <div id="stats"></div>
+        <p class="error" id="lastError"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="layout">
+    <div class="card">
+      <h2>Panel-Anordnung</h2>
+      <p class="muted">Panels ziehen, um sie zu verschieben. Ein Klick wählt ein Panel aus. Der Pfeil zeigt die Oberkante des Panels.</p>
+      <div id="stage"></div>
+      <div class="row" style="margin-top:12px">
+        <div><label for="pOutput">Ausgang</label><input type="number" id="pOutput" min="0" max="2"></div>
+        <div><label for="pIndex">Position in der Kette</label><input type="number" id="pIndex" min="0"></div>
+        <div><label for="pFlip">Spiegeln</label><select id="pFlip"><option value="">nein</option><option value="h">horizontal</option><option value="v">vertikal</option></select></div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn fix" id="pRotate">Um 90° drehen</button>
+        <button class="btn fix" id="pAdd">Panel hinzufügen</button>
+        <button class="btn fix danger" id="pRemove">Panel entfernen</button>
+        <span></span>
+        <label class="fix" style="margin:0"><input type="checkbox" id="identify"> Panels identifizieren</label>
+        <button class="btn primary fix" id="pSave">Speichern</button>
+      </div>
+      <p class="error" id="layoutError"></p>
+    </div>
+  </section>
+
+  <section id="plugins">
+    <div class="card">
+      <h2>pixelwand</h2>
+      <div class="row">
+        <span id="selfInfo"></span>
+        <button class="btn fix" id="selfCheck">Nach Update suchen</button>
+        <button class="btn primary fix" id="selfInstall" hidden>Installieren</button>
+      </div>
+      <p class="muted" id="selfNotes" style="white-space:pre-wrap"></p>
+      <p class="error" id="selfError"></p>
+    </div>
+    <div class="card">
+      <h2>Installierte Plugins</h2>
+      <div class="row">
+        <span class="muted" id="updateInfo"></span>
+        <button class="btn fix" id="updateCheck">Jetzt nach Updates suchen</button>
+      </div>
+      <p class="error" id="pluginError"></p>
+      <table id="pluginTable"></table>
+      <p class="muted" id="updateHistory" style="white-space:pre-wrap"></p>
+    </div>
+  </section>
+
+  <section id="store">
+    <div class="card">
+      <h2>Store</h2>
+      <div class="row">
+        <input type="text" id="storeQuery" placeholder="Suchen …">
+        <button class="btn fix" id="storeRefresh">Quellen neu laden</button>
+      </div>
+      <p class="error" id="storeError"></p>
+      <table id="storeTable"></table>
+    </div>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let token = localStorage.getItem("pixelwand-token") || "";
+let status = null;
+
+async function api(path, method = "GET", body) {
+  const headers = {};
+  if (token) headers["Authorization"] = "Bearer " + token;
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  const res = await fetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  if (res.status === 401) {
+    token = prompt("Zugangstoken für Pixelwand:") || "";
+    localStorage.setItem("pixelwand-token", token);
+    return api(path, method, body);
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const detail = data.detail;
+    const error = new Error(typeof detail === "string" ? detail : (detail && detail.message) || res.statusText);
+    error.detail = detail; error.status = res.status;
+    throw error;
+  }
+  return data;
+}
+
+function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(attrs)) {
+    if (key === "class") node.className = value;
+    else if (key.startsWith("on")) node.addEventListener(key.slice(2), value);
+    else node.setAttribute(key, value);
+  }
+  for (const child of children) node.append(child);
+  return node;
+}
+
+// --- Tabs --------------------------------------------------------------------
+document.querySelectorAll("nav button").forEach((button) => button.addEventListener("click", () => {
+  document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("active", b === button));
+  document.querySelectorAll("section").forEach((s) => s.classList.toggle("active", s.id === button.dataset.tab));
+  if (button.dataset.tab === "layout") loadLayout();
+  if (button.dataset.tab === "plugins") loadPlugins();
+  if (button.dataset.tab === "store") loadStore();
+}));
+
+// --- Vorschau ----------------------------------------------------------------
+const canvas = $("preview"), ctx2d = canvas.getContext("2d");
+function connectPreview() {
+  const scheme = location.protocol === "https:" ? "wss" : "ws";
+  const socket = new WebSocket(`${scheme}://${location.host}/ws/preview?token=${encodeURIComponent(token)}`);
+  socket.binaryType = "arraybuffer";
+  socket.onmessage = (event) => {
+    const view = new DataView(event.data);
+    const width = view.getUint16(0, true), height = view.getUint16(2, true);
+    const rgb = new Uint8Array(event.data, 5);
+    if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
+    const image = ctx2d.createImageData(width, height);
+    for (let i = 0, j = 0; i < rgb.length; i += 3, j += 4) {
+      image.data[j] = rgb[i]; image.data[j + 1] = rgb[i + 1]; image.data[j + 2] = rgb[i + 2]; image.data[j + 3] = 255;
+    }
+    ctx2d.putImageData(image, 0, 0);
+  };
+  socket.onclose = () => setTimeout(connectPreview, 2000);
+}
+
+// --- Status und Steuerung ----------------------------------------------------
+function fillSelect(select, options, value, autoLabel) {
+  const wanted = JSON.stringify(options);
+  if (select.dataset.options !== wanted) {
+    select.replaceChildren(el("option", { value: "" }, autoLabel), ...options.map((o) => el("option", { value: o }, o)));
+    select.dataset.options = wanted;
+  }
+  if (document.activeElement !== select) select.value = value || "";
+}
+
+async function refresh() {
+  try { status = await api("/api/status"); } catch (error) { $("lastError").textContent = error.message; return; }
+  fillSelect($("scene"), status.scenes, status.pinned, "automatisch (Playlist)");
+  fillSelect($("playlist"), status.playlists, status.manual_playlist, "automatisch (Zeitplan)");
+  if (document.activeElement !== $("brightness")) $("brightness").value = status.brightness;
+  $("brightnessValue").textContent = status.brightness + " %";
+  $("power").textContent = status.power ? "Ausschalten" : "Einschalten";
+  if (document.activeElement !== $("limitTotal")) $("limitTotal").value = status.power_limit_watts;
+  $("limitOn").checked = status.power_limit_enabled;
+  const supplies = $("supplies");
+  const names = Object.keys(status.power_supply_limits);
+  if (supplies.dataset.names !== names.join("|")) {
+    supplies.replaceChildren(...names.flatMap((name) => [
+      el("label", { for: "sup-" + name }, `Netzteil ${name} (W)`),
+      el("input", { type: "number", id: "sup-" + name, min: "1", step: "1", "data-supply": name }),
+    ]));
+    supplies.dataset.names = names.join("|");
+  }
+  supplies.querySelectorAll("input").forEach((input) => {
+    if (document.activeElement !== input) input.value = status.power_supply_limits[input.dataset.supply];
+  });
+  const perSupply = Object.entries(status.power_supplies).map(([name, watts]) => `${name}: ${watts} W`).join(", ");
+  $("powerNow").textContent = `Aktuell geschätzt: ${status.power_watts} W` + (perSupply ? ` (${perSupply})` : "") +
+    (status.power_limited ? " – wird begrenzt" : "");
+  const rows = [
+    ["Szene", status.scene || "–"], ["Quelle", status.source || "–"], ["Playlist", status.playlist || "–"],
+    ["Leinwand", status.canvas.join(" × ")], ["Bildrate", status.fps + " fps"], ["Renderzeit", status.render_ms + " ms"],
+    ["Wirksame Helligkeit", status.effective_brightness + " %"],
+  ];
+  $("stats").replaceChildren(...rows.map(([k, v]) => el("div", { class: "stat" }, el("span", {}, k), el("span", {}, String(v)))));
+  $("lastError").textContent = status.config_error || status.last_error || "";
+  const badge = (label, state) => el("span", { class: "badge " + (state === null ? "" : state ? "ok" : "bad") },
+    `${label}: ${state === null ? "nicht eingerichtet" : state ? "verbunden" : "getrennt"}`);
+  const badges = [badge("Home Assistant", status.homeassistant), badge("MQTT", status.mqtt)];
+  if (status.self_update_available) badges.unshift(el("span", { class: "badge", style: "color:var(--accent)" }, "pixelwand-Update"));
+  if (status.updates_available) badges.unshift(el("span", { class: "badge", style: "color:var(--accent)" },
+    status.updates_available === 1 ? "1 Plugin-Update" : `${status.updates_available} Plugin-Updates`));
+  $("badges").replaceChildren(...badges);
+  if (document.activeElement !== $("identify")) $("identify").checked = status.identify;
+}
+
+const act = (promise) => promise.then(refresh).catch((error) => { $("lastError").textContent = error.message; });
+$("scene").onchange = (e) => act(api("/api/show", "POST", { scene: e.target.value || null }));
+$("playlist").onchange = (e) => act(api("/api/playlist", "POST", { name: e.target.value || null }));
+$("next").onclick = () => act(api("/api/next", "POST"));
+$("power").onclick = () => act(api("/api/power", "POST", { on: !status.power }));
+$("brightness").onchange = (e) => act(api("/api/brightness", "POST", { value: Number(e.target.value) }));
+$("brightness").oninput = (e) => { $("brightnessValue").textContent = e.target.value + " %"; };
+$("send").onclick = () => {
+  const body = { text: $("msg").value };
+  if ($("msgIcon").value) body.icon = $("msgIcon").value;
+  if ($("msgColor").value) body.color = $("msgColor").value;
+  act(api("/api/notify", "POST", body));
+};
+$("limitSave").onclick = () => {
+  const supplies = {};
+  $("supplies").querySelectorAll("input").forEach((input) => { supplies[input.dataset.supply] = Number(input.value); });
+  act(api("/api/power-limit", "POST", { enabled: $("limitOn").checked, max_watts: Number($("limitTotal").value), supplies }));
+};
+$("identify").onchange = (e) => act(api("/api/identify", "POST", { on: e.target.checked }));
+
+// --- Layout-Editor -----------------------------------------------------------
+let layout = null, selected = -1;
+const SCALE = 2, SNAP = 8;
+function panelSize(panel) {
+  const [cols, rows] = layout.panel;
+  return panel.rotate % 180 === 0 ? [cols, rows] : [rows, cols];
+}
+async function loadLayout() {
+  layout = await api("/api/layout");
+  selected = -1;
+  drawLayout();
+}
+function drawLayout() {
+  const stage = $("stage");
+  let maxX = 0, maxY = 0;
+  layout.panels.forEach((p) => { const [w, h] = panelSize(p); maxX = Math.max(maxX, p.x + w); maxY = Math.max(maxY, p.y + h); });
+  stage.style.height = (maxY + layout.panel[1]) * SCALE + "px";
+  stage.replaceChildren(...layout.panels.map((panel, number) => {
+    const [w, h] = panelSize(panel);
+    const node = el("div", { class: "pnl" + (number === selected ? " sel" : "") },
+      el("span", { class: "arrow" }, "▲"), el("b", {}, String(number)),
+      el("span", {}, `A${panel.output} K${panel.index}` + (panel.flip ? ` ⇋${panel.flip}` : "")));
+    node.style.cssText = `left:${panel.x * SCALE}px; top:${panel.y * SCALE}px; width:${w * SCALE}px; height:${h * SCALE}px;`;
+    node.querySelector(".arrow").style.transform = `rotate(${panel.rotate}deg)`;
+    node.addEventListener("pointerdown", (event) => startDrag(event, number, node));
+    return node;
+  }));
+  const panel = layout.panels[selected];
+  for (const id of ["pOutput", "pIndex", "pFlip", "pRotate", "pRemove"]) $(id).disabled = !panel;
+  if (panel) { $("pOutput").value = panel.output; $("pIndex").value = panel.index; $("pFlip").value = panel.flip || ""; }
+}
+function startDrag(event, number, node) {
+  selected = number;
+  const panel = layout.panels[number];
+  const start = { x: event.clientX, y: event.clientY, px: panel.x, py: panel.y };
+  node.setPointerCapture(event.pointerId);
+  const move = (e) => {
+    panel.x = Math.max(0, Math.round((start.px + (e.clientX - start.x) / SCALE) / SNAP) * SNAP);
+    panel.y = Math.max(0, Math.round((start.py + (e.clientY - start.y) / SCALE) / SNAP) * SNAP);
+    node.style.left = panel.x * SCALE + "px"; node.style.top = panel.y * SCALE + "px";
+  };
+  const up = () => { node.removeEventListener("pointermove", move); node.removeEventListener("pointerup", up); drawLayout(); };
+  node.addEventListener("pointermove", move);
+  node.addEventListener("pointerup", up);
+}
+$("pOutput").onchange = (e) => { layout.panels[selected].output = Number(e.target.value); drawLayout(); };
+$("pIndex").onchange = (e) => { layout.panels[selected].index = Number(e.target.value); drawLayout(); };
+$("pFlip").onchange = (e) => { layout.panels[selected].flip = e.target.value || null; drawLayout(); };
+$("pRotate").onclick = () => { const p = layout.panels[selected]; p.rotate = (p.rotate + 90) % 360; drawLayout(); };
+$("pRemove").onclick = () => { layout.panels.splice(selected, 1); selected = -1; drawLayout(); };
+$("pAdd").onclick = () => {
+  let maxY = 0;
+  layout.panels.forEach((p) => { maxY = Math.max(maxY, p.y + panelSize(p)[1]); });
+  const used = [0, 1, 2].map((output) => layout.panels.filter((p) => p.output === output).length);
+  const output = used.indexOf(Math.min(...used));
+  layout.panels.push({ output, index: used[output], x: 0, y: maxY, rotate: 0, flip: null });
+  selected = layout.panels.length - 1;
+  drawLayout();
+};
+$("pSave").onclick = async () => {
+  $("layoutError").textContent = "";
+  try { await api("/api/layout", "PUT", { panels: layout.panels }); await loadLayout(); }
+  catch (error) { $("layoutError").textContent = error.message; }
+};
+
+// --- Plugins und Store -------------------------------------------------------
+async function updatePlugin(plugin) {
+  $("pluginError").textContent = "";
+  let accept = false;
+  if (plugin.update.new_permissions.length) {
+    accept = confirm(`${plugin.name} ${plugin.update.latest} verlangt zusätzliche Berechtigungen:\n\n` +
+      plugin.update.new_permissions.join("\n") + "\n\nUpdate installieren?");
+    if (!accept) return;
+  }
+  try {
+    const result = await api(`/api/plugins/${plugin.id}/update`, "POST", { accept_permissions: accept });
+    $("pluginError").textContent = result.ok ? "" : `${plugin.name}: ${result.message}`;
+  } catch (error) { $("pluginError").textContent = error.message; }
+  await loadPlugins();
+}
+function showSelfUpdate(state) {
+  let text = `Version ${state.installed}`;
+  if (!state.configured) text += " – Updates sind nicht eingerichtet (update.yaml fehlt)";
+  else if (state.in_progress) text += ` – Update auf ${state.latest} läuft, der Dienst startet gleich neu …`;
+  else if (state.update_available) text += ` – Version ${state.latest} ist verfügbar`;
+  else text += " – aktuell";
+  $("selfInfo").textContent = text;
+  const notes = [];
+  if (state.update_available && state.notes) notes.push(state.notes);
+  if (state.update_available && !state.supported) notes.push(state.reason);
+  const last = state.last_result;
+  if (last) notes.push(`Letztes Update (${new Date(last.time * 1000).toLocaleString("de-DE")}): ${last.message}`);
+  $("selfNotes").textContent = notes.join("\n");
+  $("selfError").textContent = state.error || "";
+  $("selfInstall").hidden = !(state.update_available && state.supported && !state.in_progress);
+  $("selfCheck").disabled = !state.configured;
+}
+async function loadSelfUpdate() {
+  try { showSelfUpdate(await api("/api/self-update")); } catch (error) { $("selfError").textContent = error.message; }
+}
+async function loadPlugins() {
+  loadSelfUpdate();
+  const [plugins, updates] = await Promise.all([api("/api/plugins"), api("/api/updates")]);
+  const checked = updates.last_check ? new Date(updates.last_check * 1000).toLocaleString("de-DE") : "noch nie";
+  const policies = { off: "aus", notify: "nur melden", minor: "kleine Updates automatisch", all: "alle automatisch" };
+  $("updateInfo").textContent = `Automatische Updates: ${policies[updates.policy]}. Zuletzt geprüft: ${checked}.`;
+  $("pluginTable").replaceChildren(
+    el("tr", {}, el("th", {}, "Plugin"), el("th", {}, "Version"), el("th", {}, "Komponenten"), el("th", {}, "")),
+    ...plugins.map((plugin) => {
+      const names = plugin.components.filter((c) => c.name).map((c) => c.name).join(", ");
+      const actions = el("td", {});
+      if (plugin.update) {
+        actions.append(el("button", { class: "btn primary", onclick: () => updatePlugin(plugin) },
+          `Auf ${plugin.update.latest} aktualisieren`), " ");
+      }
+      if (plugin.can_rollback) {
+        actions.append(el("button", { class: "btn", onclick: () => confirm(`${plugin.name} auf die vorherige Version zurücksetzen?`) &&
+          api(`/api/plugins/${plugin.id}/rollback`, "POST").then(loadPlugins) }, "Vorherige Version"), " ");
+      }
+      if (!plugin.bundled) {
+        actions.append(
+          el("button", { class: "btn", onclick: () => api(`/api/plugins/${plugin.id}/enabled`, "POST", { on: !plugin.enabled }).then(loadPlugins) },
+            plugin.enabled ? "Deaktivieren" : "Aktivieren"), " ",
+          el("button", { class: "btn danger", onclick: () => confirm(`${plugin.name} entfernen?`) && api(`/api/plugins/${plugin.id}`, "DELETE").then(loadPlugins) }, "Entfernen"));
+      }
+      const hints = [];
+      if (plugin.update && plugin.update.failed) hints.push(`Version ${plugin.update.latest} wurde nach einem fehlgeschlagenen Test zurückgerollt.`);
+      if (plugin.update && plugin.update.new_permissions.length) hints.push("Das Update verlangt zusätzliche Berechtigungen.");
+      if (plugin.update && plugin.update.automatic) hints.push("Wird automatisch eingespielt.");
+      const title = el("td", {}, el("b", {}, plugin.name),
+        plugin.bundled ? el("span", { class: "tag" }, "mitgeliefert") : "",
+        plugin.isolated ? el("span", { class: "tag" }, "isoliert") : "",
+        plugin.update ? el("span", { class: "tag", style: "color:var(--accent)" }, "Update verfügbar") : "",
+        el("div", { class: "muted" }, plugin.description || plugin.id),
+        hints.length ? el("div", { class: "muted" }, hints.join(" ")) : "",
+        plugin.error ? el("div", { class: "error" }, plugin.error) : "");
+      return el("tr", {}, title, el("td", {}, plugin.version), el("td", { class: "muted" }, names || "Inhalte"), actions);
+    }));
+  const history = updates.history.map((h) => `${new Date(h.time * 1000).toLocaleString("de-DE")}  ${h.id}: ${h.message}`);
+  $("updateHistory").textContent = history.join("\n");
+}
+function describePermissions(permissions) {
+  const lines = [];
+  const ha = (permissions.homeassistant || {});
+  if ((ha.read || []).length) lines.push("Liest Home-Assistant-Entities: " + ha.read.join(", "));
+  if ((ha.call_services || []).length) lines.push("Ruft Home-Assistant-Dienste auf: " + ha.call_services.join(", "));
+  if ((permissions.network || []).length) lines.push("Netzwerkzugriff auf: " + permissions.network.join(", "));
+  if (permissions.storage === "plugin") lines.push("Speichert eigene Daten");
+  return lines.length ? lines.join("\n") : "Keine besonderen Berechtigungen";
+}
+async function install(entry) {
+  $("storeError").textContent = "";
+  try {
+    let accept = false;
+    if (entry.has_code) {
+      accept = confirm(`${entry.name} enthält Programmcode.\n\n${describePermissions(entry.permissions)}\n\nInstallieren?`);
+      if (!accept) return;
+    }
+    await api("/api/store/install", "POST", { id: entry.id, accept_permissions: accept });
+    await loadStore();
+  } catch (error) { $("storeError").textContent = error.message; }
+}
+async function loadStore() {
+  const data = await api("/api/store?q=" + encodeURIComponent($("storeQuery").value));
+  const errors = Object.entries(data.errors).map(([name, message]) => `Quelle ${name}: ${message}`).join("\n");
+  $("storeError").textContent = errors;
+  $("storeTable").replaceChildren(
+    el("tr", {}, el("th", {}, "Plugin"), el("th", {}, "Version"), el("th", {}, "Quelle"), el("th", {}, "")),
+    ...(data.entries.length ? data.entries : []).map((entry) => {
+      const label = !entry.installed ? "Installieren" : entry.installed === entry.latest ? "Neu installieren" : "Aktualisieren";
+      return el("tr", {},
+        el("td", {}, el("b", {}, entry.name), entry.has_code ? el("span", { class: "tag" }, "Code") : el("span", { class: "tag" }, "Inhalte"),
+          el("div", { class: "muted" }, entry.description || entry.id)),
+        el("td", {}, entry.latest + (entry.installed ? ` (installiert: ${entry.installed})` : "")),
+        el("td", { class: "muted" }, entry.source),
+        el("td", {}, entry.installed && entry.installed !== entry.latest
+          ? el("span", { class: "muted" }, "Update im Reiter „Plugins“")
+          : el("button", { class: "btn", onclick: () => install(entry) }, label)));
+    }));
+  if (!data.entries.length && !errors) $("storeError").textContent = "Keine Plugins in den konfigurierten Quellen gefunden.";
+}
+$("storeQuery").oninput = () => loadStore();
+$("selfCheck").onclick = () => api("/api/self-update/check", "POST").then(showSelfUpdate).catch((error) => { $("selfError").textContent = error.message; });
+$("selfInstall").onclick = async () => {
+  if (!confirm("Pixelwand jetzt aktualisieren? Die Anzeige ist während des Neustarts kurz dunkel.")) return;
+  try { showSelfUpdate(await api("/api/self-update/install", "POST")); } catch (error) { $("selfError").textContent = error.message; }
+};
+setInterval(() => { if ($("plugins").classList.contains("active")) loadSelfUpdate(); }, 5000);
+$("updateCheck").onclick = () => api("/api/updates/check", "POST").then(loadPlugins).catch((error) => { $("pluginError").textContent = error.message; });
+$("storeRefresh").onclick = () => api("/api/store/refresh", "POST").then(loadStore);
+
+refresh().then(connectPreview);
+setInterval(refresh, 2000);
+</script>
+</body>
+</html>

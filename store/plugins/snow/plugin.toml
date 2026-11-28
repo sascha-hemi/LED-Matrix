@@ -1,17 +1,17 @@
 [plugin]
-id          = "dev.matrixd.snow"
+id          = "dev.pixelwand.snow"
 name        = "Schneefall"
 version     = "1.0.0"
 api         = ">=1.0,<2.0"
 description = "Schneeflocken in drei Tiefenebenen mit Wind und wachsender Schneedecke"
-authors     = ["matrixd"]
+authors     = ["Pixelwand"]
 license     = "MIT"
-homepage    = "https://github.com/sascha-hemi/LED-Matrix/tree/main/store/plugins/snow"
+homepage    = "https://github.com/sascha-hemi/pixelwand/tree/main/store/plugins/snow"
 categories  = ["animation", "winter"]
 min_canvas  = [32, 32]
 
 [[components]]
 type = "scene"
 id = "snow"
-entry = "matrixd_snow:SnowScene"
+entry = "pixelwand_snow:SnowScene"
 description = "Schneefall mit Schneedecke"

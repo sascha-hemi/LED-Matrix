@@ -23,6 +23,6 @@ Ein unberechtigter Zugriff im LAN soll das nicht können. Passwörter im Klartex
 
 ## Konsequenzen
 
-- Einmaliger Aufwand für eine eigene CA. matrixd liefert dafür Hilfsbefehle (`matrixd pki`, `matrixd mqtt test`).
+- Einmaliger Aufwand für eine eigene CA. Pixelwand liefert dafür Hilfsbefehle (`pixelwand pki`, `pixelwand mqtt test`).
 - Home Assistant muss sich ebenfalls per Client-Zertifikat am Broker anmelden.
 - Benutzername/Passwort bleibt als Rückfallebene konfigurierbar, ist aber nicht der Standard.
