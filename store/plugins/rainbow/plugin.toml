@@ -1,0 +1,17 @@
+[plugin]
+id          = "dev.matrixd.rainbow"
+name        = "Regenbogen"
+version     = "1.0.0"
+api         = ">=1.0,<2.0"
+description = "Wandernder Farbverlauf in einstellbarer Richtung und Geschwindigkeit"
+authors     = ["matrixd"]
+license     = "MIT"
+homepage    = "https://github.com/sascha-hemi/LED-Matrix/tree/main/store/plugins/rainbow"
+categories  = ["animation"]
+min_canvas  = [16, 16]
+
+[[components]]
+type = "scene"
+id = "rainbow"
+entry = "matrixd_rainbow:RainbowScene"
+description = "Diagonaler Regenbogen"

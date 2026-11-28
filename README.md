@@ -5,6 +5,8 @@
 > Status: **Version 0.1.0, im Simulator lauffähig.** Auf echter Hardware noch nicht getestet
 > (siehe [Roadmap](ROADMAP.md)). `matrixd` ist ein Arbeitstitel.
 
+**Projektseite mit Plugin-Store: <https://sascha-hemi.github.io/LED-Matrix/>**
+
 ![Beispiel-Dashboard auf 6 Panels](docs/images/dashboard.png)
 
 ## Funktionen
@@ -43,6 +45,7 @@ Details: [docs/hardware.md](docs/hardware.md)
 | [Updates](docs/updates.md) | matrixd aus Home Assistant aktualisieren, Releases veröffentlichen |
 | [Architekturentscheidungen](docs/adr/) | ADRs mit Begründungen |
 | [Roadmap](ROADMAP.md) | Meilensteine und offene Punkte |
+| [Projektseite](docs/site.md) | Aufbau der GitHub-Pages-Seite, Store-Plugins hinzufügen, Signieren |
 | [Mitwirken](CONTRIBUTING.md) | Entwicklungsumgebung, Konventionen |
 
 ## Schnellstart ohne Hardware
@@ -74,6 +77,7 @@ Weitere Befehle:
 | `matrixd plugin list / search / install / remove / new / pack` | Plugins verwalten und entwickeln |
 | `matrixd plugin outdated / update / rollback` | Updates anzeigen, einspielen, zurücknehmen |
 | `matrixd self-update check / apply`, `matrixd release add` | matrixd selbst aktualisieren, Releases veröffentlichen |
+| `matrixd sign keygen / file / public` | Plugin-Index und Release-Liste signieren |
 | `matrixd pki init / create-ca / sign / info` | Schlüssel und Zertifikate für MQTT |
 | `matrixd mqtt test` | Verbindung, Zertifikat und Rechte prüfen |
 | `matrixd power calibrate` | Leistung eines Panels einmessen |

@@ -1,0 +1,15 @@
+[plugin]
+id          = "dev.matrixd.smarthome-icons"
+name        = "Smart-Home-Icons"
+version     = "1.0.0"
+api         = ">=1.0,<2.0"
+description = "Zwölf zusätzliche 8×8-Icons für Dashboards und Benachrichtigungen"
+authors     = ["matrixd"]
+license     = "MIT"
+homepage    = "https://github.com/sascha-hemi/LED-Matrix/tree/main/store/plugins/smarthome-icons"
+categories  = ["icons"]
+
+[[components]]
+type = "iconpack"
+path = "assets/icons"
+description = "lightbulb, window, garage, vacuum, dishwasher, oven, coffee, plant, printer, speaker, lock, fan"

@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import unicodedata
 from collections.abc import Iterator
 from contextlib import contextmanager
+from functools import lru_cache
 
 import numpy as np
 from PIL import Image, ImageDraw
@@ -13,6 +15,62 @@ from .fonts import FontType, get_font
 from .icons import get_icon
 
 ColorLike = str | Color | list[int]
+
+# Der eingebaute Font kennt keine Umlaute und nur wenige Sonderzeichen. Fehlende Zeichen werden ersetzt:
+# Umlaute als Grundbuchstabe mit zwei aufgesetzten Punkten, alles andere durch eine lesbare Umschrift.
+_REPLACEMENTS = {
+    "ß": "ss", "–": "-", "—": "-", "€": "EUR", "×": "x", "µ": "u", "²": "2", "³": "3", "½": "1/2",
+    "„": '"', "“": '"', "”": '"', "‚": ",", "‘": "'", "’": "'", "…": "...",
+}  # fmt: skip
+_DIAERESIS = "\u0308"
+
+
+@lru_cache(maxsize=512)
+def _default_has_glyph(char: str) -> bool:
+    font = get_font("default", 12)
+    missing = font.getmask("\u0378")  # nicht vergebener Codepunkt: so sieht ein fehlendes Zeichen aus
+    mask = font.getmask(char)
+    return mask.size != missing.size or bytes(mask) != bytes(missing)
+
+
+def _bbox(font: FontType, text: str) -> tuple[float, float, float, float]:
+    try:
+        return font.getbbox(text, mode="1")
+    except TypeError:  # Bitmap-Fonts kennen keinen Modus
+        return font.getbbox(text)
+
+
+def _advance(font: FontType, text: str) -> int:
+    if not text:
+        return 0
+    try:
+        return round(font.getlength(text, mode="1"))
+    except TypeError:
+        return round(font.getlength(text))
+
+
+def _plain_text(text: str) -> tuple[str, list[int]]:
+    """Ersetzt Zeichen, die dem eingebauten Font fehlen. Liefert den Text und die Positionen der Umlaute."""
+    if text.isascii():
+        return text, []
+    result: list[str] = []
+    umlauts: list[int] = []
+    length = 0
+    for char in text:
+        piece = char
+        if not char.isascii() and not _default_has_glyph(char):
+            decomposed = unicodedata.normalize("NFD", char)
+            if char in _REPLACEMENTS:
+                piece = _REPLACEMENTS[char]
+            elif len(decomposed) > 1 and decomposed[0].isascii():
+                piece = decomposed[0]
+                if _DIAERESIS in decomposed[1:]:
+                    umlauts.append(length)
+            else:
+                piece = "?"
+        result.append(piece)
+        length += len(piece)
+    return "".join(result), umlauts
 
 
 class Canvas:
@@ -68,9 +126,21 @@ class Canvas:
         return get_font(name, size)
 
     @staticmethod
-    def text_size(text: str, font: str = "default", size: int = 10) -> tuple[int, int]:
-        left, top, right, bottom = get_font(font, size).getbbox(text or " ")
-        return (int(right - left), int(bottom - top))
+    def _measure(text: str, font: str, size: int) -> tuple[FontType, str, list[int], tuple[int, int, int, int], int]:
+        """Font, darstellbarer Text, Umlautpositionen, Bounding-Box und Punktgröße der Umlautpunkte."""
+        fnt = get_font(font, size)
+        plain, umlauts = _plain_text(text) if font == "default" else (text, [])
+        # Gemessen wird im selben Modus wie gezeichnet (ohne Antialiasing), sonst stimmen die Abstände nicht
+        left, top, right, bottom = (int(v) for v in _bbox(fnt, plain or " "))
+        dot = max(1, round(size / 11)) if umlauts else 0
+        for index in umlauts:  # Punkte über Großbuchstaben ragen über die Zeile hinaus
+            top = min(top, int(_bbox(fnt, plain[index])[1]) - 2 * dot)
+        return fnt, plain, umlauts, (left, top, right, bottom), dot
+
+    @classmethod
+    def text_size(cls, text: str, font: str = "default", size: int = 10) -> tuple[int, int]:
+        _, _, _, (left, top, right, bottom), _ = cls._measure(text, font, size)
+        return (right - left, bottom - top)
 
     def text(
         self,
@@ -86,11 +156,10 @@ class Canvas:
         """Zeichnet Text. (x, y) bezieht sich auf die Ecke/Mitte der sichtbaren Glyphen. Liefert die Breite."""
         if not text:
             return 0
-        fnt = get_font(font, size)
-        left, top, right, bottom = fnt.getbbox(text)
-        width, height = int(right - left), int(bottom - top)
-        ox = x - int(left)
-        oy = y - int(top)
+        fnt, plain, umlauts, (left, top, right, bottom), dot = self._measure(text, font, size)
+        width, height = right - left, bottom - top
+        ox = x - left
+        oy = y - top
         if align == "center":
             ox -= width // 2
         elif align == "right":
@@ -99,8 +168,20 @@ class Canvas:
             oy -= height // 2
         elif valign == "bottom":
             oy -= height
+        rgb = parse_color(color)
         with self.draw() as d:
-            d.text((ox, oy), text, fill=parse_color(color), font=fnt)
+            d.text((ox, oy), plain, fill=rgb, font=fnt)
+            for index in umlauts:
+                glyph_left, glyph_top, glyph_right, _ = (int(v) for v in _bbox(fnt, plain[index]))
+                start = ox + _advance(fnt, plain[:index])
+                glyph_width = glyph_right - glyph_left
+                dots_y = oy + glyph_top - 2 * dot
+                first = start + glyph_left + max(0, round(glyph_width * 0.22))
+                second = start + glyph_right - max(0, round(glyph_width * 0.22)) - dot
+                if second - first < dot + 1:  # schmale Zeichen: Punkte nicht verschmelzen lassen
+                    first, second = start + glyph_left, start + glyph_right - dot
+                for px in (first, second):
+                    d.rectangle((px, dots_y, px + dot - 1, dots_y + dot - 1), fill=rgb)
         return width
 
     def fit_text_size(self, text: str, max_width: int, max_height: int, font: str = "default") -> int:

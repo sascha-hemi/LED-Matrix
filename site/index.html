@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{name}} – LED-Matrix für Home Assistant</title>
+<meta name="description" content="{{name}} steuert HUB75-LED-Matrizen am Raspberry Pi: Dashboards, Animationen, Home Assistant und ein Plugin-Store.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="nav">
+  <a class="brand" href="#top" aria-label="{{name}} Startseite">
+    <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+    <span>{{name}}</span>
+  </a>
+  <nav aria-label="Hauptnavigation">
+    <a href="#funktionen">Funktionen</a>
+    <a href="#galerie">Galerie</a>
+    <a href="#store">Plugin-Store</a>
+    <a href="#loslegen">Loslegen</a>
+    <a class="github" href="https://github.com/{{repo}}">GitHub</a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="hero-text">
+      <p class="eyebrow">Raspberry Pi · HUB75 · Home Assistant</p>
+      <h1>Dein Zuhause auf einer LED-Wand.</h1>
+      <p class="lead">{{name}} steuert beliebig viele LED-Matrix-Panels und zeigt Dashboards, Animationen und
+        Benachrichtigungen. Was erscheint, bestimmen deine Playlists, die Uhrzeit und Ereignisse aus Home Assistant.</p>
+      <div class="actions">
+        <a class="button primary" href="#loslegen">Loslegen</a>
+        <a class="button" href="#store">Plugins ansehen</a>
+      </div>
+      <p class="meta">Version {{version}} · Open Source unter MIT-Lizenz</p>
+    </div>
+    <figure class="panel" aria-label="Beispiel-Dashboard auf sechs Panels">
+      <div class="led"><img id="heroImage" src="previews/core-dashboard.webp" alt="Dashboard mit Uhr, Wetter, Temperatur, Energiefluss und Verlauf der Solarleistung" width="384" height="256"></div>
+      <figcaption>Sechs Panels mit 64 × 64 Pixeln, hier ohne Hardware gerendert</figcaption>
+    </figure>
+  </section>
+
+  <section id="funktionen">
+    <h2>Was {{name}} kann</h2>
+    <div class="features">
+      <article><h3>Beliebige Panel-Anordnung</h3><p>Bis zu drei Ausgänge, Ketten in jeder Länge, Panels gedreht oder gespiegelt. Ein Editor im Browser und ein Testbild helfen beim Zuordnen der Verkabelung.</p></article>
+      <article><h3>Dashboards aus Home Assistant</h3><p>Uhr, Wetter, Sensorwerte, Energiefluss und Verlaufskurven. Werte bindest du mit denselben Templates ein, die du aus Home Assistant kennst.</p></article>
+      <article><h3>Wechsel nach Zeit und Ereignis</h3><p>Playlists mit Zeitplan und Bedingungen. Klingelt es an der Tür oder ist die Waschmaschine fertig, unterbricht eine Meldung das laufende Programm.</p></article>
+      <article><h3>Steuerung aus Home Assistant</h3><p>Das Display erscheint per MQTT als Gerät: Helligkeit, Playlist, Szene, Nachrichten und Updates. Die Verbindung läuft über TLS mit Client-Zertifikat.</p></article>
+      <article><h3>Plugins und Store</h3><p>Animationen, Widgets und Icons installierst du per Klick. Plugins mit Programmcode laufen in einem eigenen Prozess und nennen ihre Berechtigungen vorab.</p></article>
+      <article><h3>Strombegrenzung und Updates</h3><p>Ein Limit je Netzteil schützt vor Überlast und lässt sich im Betrieb ändern. Updates werden vor dem Neustart getestet und bei Problemen zurückgerollt.</p></article>
+    </div>
+  </section>
+
+  <section id="galerie">
+    <h2>Mitgelieferte Szenen</h2>
+    <p class="section-lead">Diese Szenen sind ohne weitere Installation dabei. Alle Vorschauen stammen direkt aus dem Renderer.</p>
+    <div class="gallery" id="gallery"></div>
+    <p class="note" id="coreList"></p>
+  </section>
+
+  <section id="store">
+    <div class="store-head">
+      <div>
+        <h2>Plugin-Store</h2>
+        <p class="section-lead">Erweiterungen aus dem offiziellen Index. Installiert wird in der Weboberfläche deines Displays oder auf der Kommandozeile.</p>
+      </div>
+      <p class="status" id="storeStatus" role="status"></p>
+    </div>
+    <div class="filters">
+      <label class="search"><span class="visually-hidden">Plugins durchsuchen</span>
+        <input type="search" id="search" placeholder="Plugins durchsuchen" autocomplete="off"></label>
+      <div class="chips" id="chips" role="group" aria-label="Nach Kategorie filtern"></div>
+    </div>
+    <div class="cards" id="cards"></div>
+    <p class="note" id="storeEmpty" hidden>Kein Plugin passt zu dieser Suche.</p>
+
+    <div class="source">
+      <h3>Store im Display einbinden</h3>
+      <p id="sourceHint"></p>
+      <pre><code id="sourceSnippet"></code></pre>
+    </div>
+  </section>
+
+  <section id="loslegen">
+    <h2>Loslegen</h2>
+    <ol class="steps">
+      <li>
+        <h3>Am Rechner ausprobieren</h3>
+        <p>Ohne Panels: Die Weboberfläche zeigt eine Live-Vorschau mit Beispielwerten.</p>
+        <pre><code>git clone https://github.com/{{repo}}.git
+cd LED-Matrix
+uv sync
+uv run matrixd run</code></pre>
+        <p>Danach <code>http://127.0.0.1:8080</code> öffnen.</p>
+      </li>
+      <li>
+        <h3>Auf dem Raspberry Pi installieren</h3>
+        <p>Für Raspberry Pi 4 oder Compute Module 4 mit einem HUB75-Aufsteckboard.</p>
+        <pre><code>sudo ./deploy/install.sh</code></pre>
+        <p>Die <a href="https://github.com/{{repo}}/blob/main/docs/hardware.md">Hardware-Anleitung</a> beschreibt Verkabelung, Stromversorgung und Inbetriebnahme.</p>
+      </li>
+      <li>
+        <h3>Mit Home Assistant verbinden</h3>
+        <p>Token eintragen, Zertifikate ausstellen, MQTT einschalten.</p>
+        <pre><code>matrixd pki init --cn matrixd-wohnzimmer
+matrixd mqtt test</code></pre>
+        <p>Schritt für Schritt in der <a href="https://github.com/{{repo}}/blob/main/docs/home-assistant.md">Home-Assistant-Anleitung</a>.</p>
+      </li>
+    </ol>
+  </section>
+</main>
+
+<footer>
+  <p>{{name}} {{version}} · <a href="https://github.com/{{repo}}">Quellcode auf GitHub</a> · <a href="https://github.com/{{repo}}/blob/main/docs/plugins.md">Eigene Plugins schreiben</a> · <a href="https://github.com/{{repo}}/blob/main/LICENSE">MIT-Lizenz</a></p>
+  <p class="built" id="built"></p>
+</footer>
+
+<dialog id="detail" aria-labelledby="detailTitle">
+  <form method="dialog"><button class="close" aria-label="Schließen">×</button></form>
+  <div id="detailBody"></div>
+</dialog>
+
+<script src="app.js" defer></script>
+</body>
+</html>

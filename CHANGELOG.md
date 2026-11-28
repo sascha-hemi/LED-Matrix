@@ -6,6 +6,10 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionier
 ## [Unreleased]
 
 ### Added
+- Projektseite auf GitHub Pages mit Galerie und Plugin-Store (https://sascha-hemi.github.io/LED-Matrix/); der Index dort ist dieselbe Datei,
+  die das Display liest
+- Fünf offizielle Store-Plugins: Regenbogen, Polarlicht, Schneefall, Wortuhr, Smart-Home-Icons
+- `matrixd sign keygen / file / public` zum Signieren von Plugin-Index und Release-Liste
 - Updates für matrixd selbst: signierte Release-Liste, privilegierter Update-Helfer (systemd), Test vor dem
   Neustart, Beobachtung danach, automatisches Zurückrollen; `update`-Entity in Home Assistant, Web-UI,
   `matrixd self-update check / apply`, `matrixd release add`
@@ -18,6 +22,7 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionier
 - Lizenz: MIT
 
 ### Fixed
+- Umlaute und ß erschienen mit der eingebauten Schrift als Kästchen
 - Installationsskript: Datenordner gehört jetzt dem Benutzer, unter dem der Dienst nach dem Start läuft
 - Ohne Prozess-Isolation wurde nach einem Update weiter der alte Plugin-Code verwendet
 - Der geladene Store-Index ging beim Neuladen der Konfiguration verloren

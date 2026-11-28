@@ -20,6 +20,9 @@ self_update_app = typer.Typer(help="matrixd selbst aktualisieren.", no_args_is_h
 release_app = typer.Typer(help="Releases veröffentlichen.", no_args_is_help=True)
 app.add_typer(self_update_app, name="self-update")
 app.add_typer(release_app, name="release")
+sign_app = typer.Typer(help="Plugin-Index und Release-Liste signieren.", no_args_is_help=True)
+app.add_typer(sign_app, name="sign")
+SIGNING_KEY_ENV = "MATRIXD_SIGNING_KEY"
 config_app = typer.Typer(help="Konfiguration prüfen.", no_args_is_help=True)
 plugin_app = typer.Typer(help="Plugins verwalten.", no_args_is_help=True)
 pki_app = typer.Typer(help="Schlüssel und Zertifikate für MQTT (x.509).", no_args_is_help=True)
@@ -527,6 +530,68 @@ def release_add(
         raise _fail(str(exc)) from exc
     typer.echo(f"{release.version} in {manifest} eingetragen (sha256 {release.sha256[:16]}…).")
     typer.echo(f"Jetzt signieren: minisign -Sm {manifest}")
+
+
+# --- Signieren -------------------------------------------------------------------------
+
+
+@sign_app.command("keygen")
+def sign_keygen(
+    out: Annotated[Path, typer.Option(help="Datei für den geheimen Schlüssel.")] = Path("matrixd-signing.key"),
+) -> None:
+    """Erzeugt ein Schlüsselpaar. Den geheimen Schlüssel sicher verwahren, den öffentlichen in die Konfiguration."""
+    from matrixd.plugins.signing import generate_key
+
+    if out.exists():
+        raise _fail(f"{out} existiert bereits")
+    secret, public = generate_key()
+    descriptor = os.open(out, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(descriptor, "w") as handle:
+        handle.write(secret + "\n")
+    typer.echo(f"Geheimer Schlüssel: {out} (nicht weitergeben, nicht ins Repository)")
+    typer.echo(f"Öffentlicher Schlüssel: {public}")
+
+
+@sign_app.command("public")
+def sign_public(
+    key_file: Annotated[
+        Path | None, typer.Option(help=f"Geheimer Schlüssel; sonst Umgebungsvariable {SIGNING_KEY_ENV}.")
+    ] = None,
+) -> None:
+    """Zeigt den öffentlichen Schlüssel zu einem geheimen."""
+    from matrixd.plugins.signing import SignatureError, public_key
+
+    try:
+        typer.echo(public_key(_signing_secret(key_file)))
+    except SignatureError as exc:
+        raise _fail(str(exc)) from exc
+
+
+def _signing_secret(key_file: Path | None) -> str:
+    if key_file is not None:
+        return key_file.read_text(encoding="utf-8")
+    secret = os.environ.get(SIGNING_KEY_ENV, "")
+    if not secret:
+        raise _fail(f"Kein Schlüssel: --key-file angeben oder {SIGNING_KEY_ENV} setzen")
+    return secret
+
+
+@sign_app.command("file")
+def sign_file(
+    target: Annotated[Path, typer.Argument(help="Zu signierende Datei, z. B. index.json oder releases.json.")],
+    key_file: Annotated[
+        Path | None, typer.Option(help=f"Geheimer Schlüssel; sonst Umgebungsvariable {SIGNING_KEY_ENV}.")
+    ] = None,
+) -> None:
+    """Schreibt die Signatur nach ``<datei>.minisig``."""
+    from matrixd.plugins.signing import SignatureError, sign_minisign
+
+    try:
+        signature = sign_minisign(target.read_bytes(), _signing_secret(key_file), f"file:{target.name}")
+    except (SignatureError, OSError) as exc:
+        raise _fail(str(exc)) from exc
+    Path(str(target) + ".minisig").write_text(signature, encoding="utf-8")
+    typer.echo(f"{target}.minisig geschrieben")
 
 
 # --- PKI und MQTT -------------------------------------------------------------------

@@ -1,12 +1,14 @@
-"""Prüfung von minisign-Signaturen (Ed25519) für den Plugin-Index."""
+"""minisign-kompatible Signaturen (Ed25519) für Plugin-Index und Release-Liste: prüfen und erzeugen."""
 
 from __future__ import annotations
 
 import base64
 import hashlib
+import os
 
 from cryptography.exceptions import InvalidSignature
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
 
 
 class SignatureError(Exception):
@@ -45,3 +47,55 @@ def verify_minisign(data: bytes, signature_text: str, public_key_b64: str) -> st
     except InvalidSignature as exc:
         raise SignatureError("Signatur ist ungültig") from exc
     return trusted_comment
+
+
+# --- Signieren ---------------------------------------------------------------------
+#
+# Der geheime Schlüssel ist ein eigenes, einfaches Format: base64(Schlüssel-ID (8 Byte) + Ed25519-Seed (32 Byte)).
+# Öffentlicher Schlüssel und Signaturen sind minisign-kompatibel und lassen sich auch mit ``minisign -V`` prüfen.
+
+
+def _load_secret(secret_b64: str) -> tuple[bytes, Ed25519PrivateKey]:
+    try:
+        raw = base64.b64decode(secret_b64.strip(), validate=True)
+    except ValueError as exc:
+        raise SignatureError("Geheimer Schlüssel hat ein ungültiges Format") from exc
+    if len(raw) != 40:
+        raise SignatureError("Geheimer Schlüssel hat die falsche Länge")
+    return raw[:8], Ed25519PrivateKey.from_private_bytes(raw[8:])
+
+
+def generate_key() -> tuple[str, str]:
+    """Erzeugt ein Schlüsselpaar. Liefert ``(geheim, öffentlich)`` als base64-Zeilen."""
+    key_id = os.urandom(8)
+    private = Ed25519PrivateKey.generate()
+    seed = private.private_bytes(
+        serialization.Encoding.Raw, serialization.PrivateFormat.Raw, serialization.NoEncryption()
+    )
+    secret = base64.b64encode(key_id + seed).decode()
+    return secret, public_key(secret)
+
+
+def public_key(secret_b64: str) -> str:
+    """Öffentlicher minisign-Schlüssel zu einem geheimen Schlüssel."""
+    key_id, private = _load_secret(secret_b64)
+    raw = private.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw)
+    return base64.b64encode(b"Ed" + key_id + raw).decode()
+
+
+def sign_minisign(data: bytes, secret_b64: str, trusted_comment: str = "") -> str:
+    """Erzeugt den Inhalt einer ``.minisig``-Datei (vorab gehashte Variante)."""
+    if "\n" in trusted_comment or "\r" in trusted_comment:
+        raise SignatureError("Der Kommentar darf keine Zeilenumbrüche enthalten")
+    key_id, private = _load_secret(secret_b64)
+    signature = private.sign(hashlib.blake2b(data, digest_size=64).digest())
+    global_signature = private.sign(signature + trusted_comment.encode("utf-8"))
+    return "\n".join(
+        [
+            "untrusted comment: signiert mit matrixd",
+            base64.b64encode(b"ED" + key_id + signature).decode(),
+            f"trusted comment: {trusted_comment}",
+            base64.b64encode(global_signature).decode(),
+            "",
+        ]
+    )

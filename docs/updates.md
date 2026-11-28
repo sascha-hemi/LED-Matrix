@@ -80,12 +80,17 @@ uv run matrixd release add dist/matrixd-0.2.0-py3-none-any.whl --manifest releas
 ```
 
 ```bash
-minisign -Sm releases.json
+uv run matrixd sign file releases.json --key-file matrixd-signing.key
 ```
 
-Danach `releases.json`, `releases.json.minisig` und das Paket an denselben Ort laden (z. B. GitHub Pages,
-eigener Webserver, NAS). Die Version steht in `pyproject.toml` und in `src/matrixd/__init__.py`; beide
-müssen übereinstimmen. Den Schlüssel erzeugst du einmalig mit `minisign -G`.
+Danach `releases.json`, `releases.json.minisig` und das Paket an denselben Ort laden (z. B. eigener Webserver, NAS).
+
+**Automatisch über die Projektseite:** Bei jedem Push auf `main` baut die GitHub-Action das Paket der aktuellen
+Version und veröffentlicht es mit Release-Liste unter `https://sascha-hemi.github.io/LED-Matrix/releases/releases.json`. Ein Update sehen die
+Geräte, sobald die Versionsnummer erhöht wurde. Ist das Secret `MATRIXD_SIGNING_KEY` gesetzt, wird die Liste signiert
+(siehe [site.md](site.md)). Die Version steht in `pyproject.toml` und in `src/matrixd/__init__.py`; beide
+müssen übereinstimmen. Den Schlüssel erzeugst du einmalig mit `matrixd sign keygen`; die Signaturen sind
+minisign-kompatibel.
 
 ## Ohne systemd
 

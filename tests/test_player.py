@@ -142,3 +142,24 @@ def test_mqtt_without_tls_needs_explicit_opt_in(tmp_path: Path):
     with pytest.raises(ValueError, match="allow_insecure"):
         make_config(tmp_path, mqtt={"host": "broker"})
     assert make_config(tmp_path, mqtt={"host": "broker", "allow_insecure": True}).mqtt is not None
+
+
+def test_umlauts_are_drawn_with_the_builtin_font():
+    from matrixd_sdk import Canvas
+    from matrixd_sdk.canvas import _plain_text
+
+    assert _plain_text("FÜNF vor ZWÖLF") == ("FUNF vor ZWOLF", [1, 11])
+    assert _plain_text("Straße – 5 €")[0] == "Strasse - 5 EUR"
+    assert _plain_text("21.4°") == ("21.4°", [])  # vorhandene Zeichen bleiben unverändert
+
+    def ink(text: str) -> tuple[int, int]:
+        canvas = Canvas.new(40, 40)
+        canvas.text(20, 20, text, "white", size=24, align="center", valign="middle")
+        rows = canvas.pixels.any(axis=(1, 2)).nonzero()[0]
+        return int(canvas.pixels.any(axis=2).sum()), int(rows.max() - rows.min() + 1)
+
+    plain_pixels, plain_height = ink("U")
+    umlaut_pixels, umlaut_height = ink("Ü")
+    assert umlaut_pixels > plain_pixels and umlaut_height > plain_height  # zwei Punkte über dem U
+    assert Canvas.text_size("Ü", size=24)[1] == umlaut_height
+    assert Canvas.text_size("Ü", size=24)[0] == Canvas.text_size("U", size=24)[0]

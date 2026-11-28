@@ -24,3 +24,12 @@ config/*.bak
 .DS_Store
 .idea/
 .vscode/
+
+# Erzeugte Projektseite
+/_site/
+
+# Geheimer Signaturschlüssel
+*.key
+
+# Lokale Werkzeug-Einstellungen
+/.claude/

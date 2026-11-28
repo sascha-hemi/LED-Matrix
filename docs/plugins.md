@@ -18,8 +18,9 @@ suchen, installieren, aktualisieren und entfernen, ohne den Dienst neu zu starte
 | Plugin-Host-Prozess mit Shared Memory, Neustart nach Absturz, gefilterte HA-Zustände | umgesetzt |
 | Store in Web-UI und CLI, lokale Quellen und entfernte Indizes | umgesetzt |
 | Vorlage für neue Plugins (`matrixd plugin new`) | umgesetzt |
+| Fünf offizielle Plugins: Regenbogen, Polarlicht, Schneefall, Wortuhr, Smart-Home-Icons | umgesetzt |
 | Betriebssystem-Sandbox für Plugin-Hosts (eigener Benutzer, Netzwerkfilter, Speicher-/CPU-Limits) | **offen** |
-| Offizielles Index-Repository mit CI | **offen** (Format und Prüfung stehen) |
+| Offizieller Index mit Projektseite (GitHub Pages), gebaut aus `store/plugins/` | umgesetzt, Signatur braucht noch den Schlüssel (siehe [site.md](site.md)) |
 | Formulare aus dem Konfigurationsschema in der Web-UI | **offen** (Schema ist über die API abrufbar) |
 | Verlaufsdaten (`history`) und Übergänge in isolierten Plugins | **offen** |
 | Updates: Prüfung, Richtlinie (`auto_update`), Healthcheck, automatisches Zurückrollen, Update-Entities in Home Assistant | umgesetzt |

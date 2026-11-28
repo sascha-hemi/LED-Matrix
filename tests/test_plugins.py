@@ -190,3 +190,20 @@ def test_disable_plugin_removes_components(tmp_path: Path):
     manager.set_enabled("de.test.demo", False)
     assert "de.test.demo/example" not in manager.component_names("scene")
     manager.shutdown()
+
+
+def test_own_signatures_roundtrip_and_reject_wrong_key():
+    from matrixd.plugins.signing import generate_key, public_key, sign_minisign
+
+    secret, public = generate_key()
+    assert public_key(secret) == public
+    data = b'{"plugins": []}'
+    signature = sign_minisign(data, secret, "file:index.json")
+    assert verify_minisign(data, signature, public) == "file:index.json"
+    with pytest.raises(SignatureError):
+        verify_minisign(data + b"x", signature, public)
+    _, other = generate_key()
+    with pytest.raises(SignatureError):
+        verify_minisign(data, signature, other)
+    with pytest.raises(SignatureError):
+        sign_minisign(data, "kein-schluessel")

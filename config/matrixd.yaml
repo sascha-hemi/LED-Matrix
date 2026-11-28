@@ -12,7 +12,7 @@ plugins:
   update_interval_hours: 12
   isolate: true               # Code-Plugins aus dem Store laufen in eigenen Prozessen
   sources:
-    - { name: lokal, path: examples/plugins }
+    - { name: lokal, path: store/plugins }
 
 # Testwerte, solange keine Verbindung zu Home Assistant besteht (homeassistant.yaml fehlt)
 dev_states:

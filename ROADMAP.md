@@ -9,7 +9,8 @@ Noch offen:
   Zu prüfen sind GPIO-Mapping, `slowdown_gpio`, Kettenrichtung (`chain_order`) und die Refresh-Rate.
 - **Home Assistant und MQTT gegen echte Systeme:** Bisher nur mit Tests geprüft (Discovery-Inhalte,
   Befehle, TLS-Handshake mit Client-Zertifikat), nicht gegen einen echten Broker oder eine HA-Instanz.
-- **Betriebssystem-Sandbox für Plugin-Prozesse**, offizielles Index-Repository.
+- **Betriebssystem-Sandbox für Plugin-Prozesse.**
+- **Signaturschlüssel einrichten:** Erst danach nehmen Geräte den offiziellen Plugin-Index und die Release-Liste an.
 - **Web-UI:** Formulare für Szenen- und Plugin-Einstellungen, Uploads, Bearbeiten von Playlists.
 - **Weitere Inhalte:** Kalender- und ÖPNV-Widget, Videos (MP4), DDP-Ein- und -Ausgang.
 - Strombegrenzung an echten Netzteilen kalibrieren.
