@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>pixelwand</title>
+<title>Pixelwand</title>
 <style>
   :root { --bg:#111418; --panel:#1a1f26; --line:#2a313b; --text:#e6e9ee; --muted:#8b95a3; --accent:#00c8ff; --danger:#ff5a5a; --ok:#3ddc84; }
   * { box-sizing: border-box; }
@@ -47,7 +47,7 @@
 </head>
 <body>
 <header>
-  <h1>pixelwand</h1>
+  <h1>Pixelwand</h1>
   <nav>
     <button data-tab="live" class="active">Live</button>
     <button data-tab="layout">Layout</button>
@@ -124,7 +124,7 @@
 
   <section id="plugins">
     <div class="card">
-      <h2>pixelwand</h2>
+      <h2>Pixelwand</h2>
       <div class="row">
         <span id="selfInfo"></span>
         <button class="btn fix" id="selfCheck">Nach Update suchen</button>
@@ -266,7 +266,7 @@ async function refresh() {
   const badge = (label, state) => el("span", { class: "badge " + (state === null ? "" : state ? "ok" : "bad") },
     `${label}: ${state === null ? "nicht eingerichtet" : state ? "verbunden" : "getrennt"}`);
   const badges = [badge("Home Assistant", status.homeassistant), badge("MQTT", status.mqtt)];
-  if (status.self_update_available) badges.unshift(el("span", { class: "badge", style: "color:var(--accent)" }, "pixelwand-Update"));
+  if (status.self_update_available) badges.unshift(el("span", { class: "badge", style: "color:var(--accent)" }, "Pixelwand-Update"));
   if (status.updates_available) badges.unshift(el("span", { class: "badge", style: "color:var(--accent)" },
     status.updates_available === 1 ? "1 Plugin-Update" : `${status.updates_available} Plugin-Updates`));
   $("badges").replaceChildren(...badges);

@@ -82,6 +82,7 @@ class App:
         self._tasks: dict[str, asyncio.Task[Any]] = {}
         self._stop = asyncio.Event()
         self.reload_error: str | None = None
+        self._web_server: Any = None
         self._build(self.config, first=True)
         self.restart_requested = False
         self.self_update = SelfUpdateService(
@@ -293,7 +294,7 @@ class App:
         web = self.config.web
         if web.host not in ("127.0.0.1", "localhost", "::1") and not web.auth_token:
             log.warning("Web-UI ist ohne auth_token aus dem Netz erreichbar (%s:%d)", web.host, web.port)
-        server = uvicorn.Server(
+        server = self._web_server = uvicorn.Server(
             uvicorn.Config(
                 create_app(self),
                 host=web.host,
@@ -342,7 +343,13 @@ class App:
 
     async def shutdown(self) -> None:
         sd_notify("STOPPING=1")
-        tasks = list(self._tasks.values())
+        # Den Webserver geordnet beenden statt abbrechen, sonst protokolliert er einen Abbruchfehler
+        web = self._tasks.pop("web", None)
+        if web is not None and self._web_server is not None and not web.done():
+            self._web_server.should_exit = True
+            with contextlib.suppress(asyncio.TimeoutError, asyncio.CancelledError, Exception):
+                await asyncio.wait_for(asyncio.shield(web), timeout=5)
+        tasks = [*self._tasks.values(), *([web] if web is not None else [])]
         for task in tasks:
             task.cancel()
         await asyncio.gather(*tasks, return_exceptions=True)
