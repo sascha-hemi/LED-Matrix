@@ -101,4 +101,8 @@ uv run ruff check . && uv run mypy src plugins/core/src
 
 ## Lizenz
 
-Noch festzulegen.
+[MIT](LICENSE). Das gilt auch für das Plugin-SDK: Plugins dürfen unter jeder beliebigen Lizenz stehen.
+
+Der Panel-Treiber [hzeller/rpi-rgb-led-matrix](https://github.com/hzeller/rpi-rgb-led-matrix) gehört nicht zu diesem
+Repository und steht unter der GPL. Wer matrixd zusammen mit dem Treiber weitergibt (z. B. als fertiges Image),
+muss dafür die Bedingungen der GPL einhalten.

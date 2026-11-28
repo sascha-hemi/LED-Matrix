@@ -41,11 +41,11 @@ Noch offen:
 
 1. GPIO-Mapping des RB-MATRIXCTRL in der Joy-IT-Anleitung verifizieren.
 2. CA-Variante für MQTT: einfache OpenSSL-CA oder `step-ca` mit automatischer Erneuerung?
-3. Lizenz des Projekts (Vorschlag: MIT für SDK und Kern, damit Plugins frei lizenziert werden können).
-4. Endgültiger Projektname.
+3. Endgültiger Projektname.
 
 ## Entschieden
 
+- Lizenz: MIT für Kern, SDK und mitgelieferte Plugins.
 - Panel-Anordnung: frei konfigurierbar (Positionen, Rotation, Spiegelung, Presets, Layout-Editor).
 - Netzteile: beliebig viele, Strombegrenzung gesamt und je Netzteil, zur Laufzeit einstellbar.
 - MQTT wird genutzt, ausschließlich über TLS mit x.509-Client-Zertifikaten ([ADR-0006](docs/adr/0006-mqtt-mtls.md)).

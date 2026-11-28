@@ -6,6 +6,7 @@ version     = "0.1.0"
 api         = ">=1.0,<2.0"
 description = "Mitgelieferte Szenen, Widgets und Übergänge"
 authors     = ["matrixd"]
+license     = "MIT"
 categories  = ["animation", "dashboard", "widget", "transition"]
 
 [[components]]
