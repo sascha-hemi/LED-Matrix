@@ -1,0 +1,34 @@
+scenes:
+  home:
+    type: core.dashboard
+    layout: { columns: 3, rows: 2, gap: 2 }
+    widgets:
+      - { type: core.clock, cell: [0, 0] }
+      - { type: core.weather, cell: [1, 0], entity: weather.home }
+      - type: core.value
+        cell: [2, 0]
+        icon: thermometer
+        label: Wohnzimmer
+        text: "{{ states('sensor.wohnzimmer_temperatur') | float | round(1) }}°"
+      - type: core.energy_flow
+        cell: [0, 1]
+        span: [2, 1]
+        pv: sensor.pv_power
+        grid: sensor.grid_power
+        battery: sensor.battery_power
+        battery_level: sensor.battery_level
+      - { type: core.sparkline, cell: [2, 1], entity: sensor.pv_power, hours: 12, label: PV, unit: W, color: "#ffd200" }
+
+  clock:         { type: core.clock }
+  clock_minimal: { type: core.clock, seconds: false, date: false, color: "#aa2200", accent: "#aa2200", blink: false }
+  plasma:        { type: core.plasma, speed: 0.6 }
+  fire:          { type: core.fire }
+  rain:          { type: core.matrix_rain }
+  stars:         { type: core.starfield }
+  life:          { type: core.life }
+  blobs:         { type: core.metaballs }
+  doorbell:      { type: core.notification, icon: bell, text: "Es klingelt!", color: "#ffaa00" }
+  # Eigene Animation: Datei unter assets/gifs/ ablegen
+  # nyan:        { type: core.media, file: gifs/nyan.gif, fit: cover }
+  # Szene aus einem Store-Plugin (vorher installieren: matrixd plugin install dev.matrixd.example-rainbow)
+  # rainbow:     { type: dev.matrixd.example-rainbow/example, speed: 0.3 }

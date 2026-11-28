@@ -1,0 +1,5 @@
+# Nach homeassistant.yaml kopieren und anpassen. Das Token gehört in secrets.yaml.
+homeassistant:
+  url: https://homeassistant.local:8123
+  token: !secret ha_token
+  # ca_file: /etc/matrixd/pki/ca.crt     # bei eigener CA

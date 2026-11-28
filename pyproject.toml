@@ -1,0 +1,72 @@
+[project]
+name = "matrixd"
+version = "0.1.0"
+description = "Steuersoftware für HUB75-LED-Matrizen am Raspberry Pi: Dashboards, Animationen, Home Assistant, Plugin-Store"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26",
+    "pillow>=10.1",
+    "pydantic>=2.6",
+    "pyyaml>=6.0",
+    "jinja2>=3.1",
+    "aiohttp>=3.9",
+    "aiomqtt>=2.3",
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+    "websockets>=12",
+    "typer>=0.12",
+    "watchfiles>=0.21",
+    "cryptography>=42",
+    "packaging>=26.4",
+]
+
+[project.optional-dependencies]
+simulator = ["pygame>=2.5"]
+
+[project.scripts]
+matrixd = "matrixd.__main__:app"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=0.23",
+    "httpx>=0.27",
+    "ruff>=0.6",
+    "mypy>=1.10",
+    "types-pyyaml",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/matrixd", "src/matrixd_sdk"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"plugins" = "matrixd/_bundled"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+src = ["src", "plugins/core/src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003", "B008"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = ["ignore:Using `httpx` with `starlette.testclient`"]
+pythonpath = ["src", "plugins/core/src"]
+
+[tool.mypy]
+python_version = "3.11"
+mypy_path = "src:plugins/core/src"
+ignore_missing_imports = true
+check_untyped_defs = true
+warn_unused_ignores = true
+plugins = ["pydantic.mypy"]

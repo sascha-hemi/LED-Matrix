@@ -1,0 +1,35 @@
+# Changelog
+
+Alle relevanten Änderungen werden hier dokumentiert.
+Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionierung nach [SemVer](https://semver.org/lang/de/).
+
+## [Unreleased]
+
+### Added
+- Plugin-Updates: regelmäßige Prüfung, Richtlinie `auto_update` (off, notify, minor, all), Healthcheck der neuen
+  Version und automatisches Zurückrollen
+- Rückfrage bei zusätzlichen Berechtigungen; solche Updates werden nie automatisch eingespielt
+- `update`-Entity je Plugin in Home Assistant, Update-Ansicht in der Web-UI, `matrixd plugin outdated / update`
+
+### Fixed
+- Ohne Prozess-Isolation wurde nach einem Update weiter der alte Plugin-Code verwendet
+- Der geladene Store-Index ging beim Neuladen der Konfiguration verloren
+
+## [0.1.0] - 2026-11-28
+
+Erste lauffähige Version. Im Simulator und mit automatischen Tests geprüft, noch nicht auf echter Hardware.
+
+### Added
+- Kern: Konfiguration mit Validierung und Neuladen im Betrieb, virtuelle Leinwand, Player mit Übergängen
+- Ausgaben: HUB75 (hzeller), Web-Vorschau, Pygame-Simulator
+- Scheduler mit Playlists, Zeitplan, Bedingungen, Unterbrechungen nach Priorität; Regeln für Zustände, Events und Uhrzeiten
+- Core-Plugin: Uhr, Text, Benachrichtigung, Medien, Dashboard mit 6 Widgets, 6 Animationen, 5 Übergänge
+- Plugin-System: Manifest, Installer mit Rollback, Store mit signiertem Index, isolierte Plugin-Prozesse, Vorlage
+- Home Assistant über WebSocket, MQTT Discovery über TLS mit x.509, PKI-Befehle
+- Web-UI mit Live-Vorschau, Steuerung, Layout-Editor und Store; REST-API
+- systemd-Dienst, Installationsskript, CI
+- Architektur, Roadmap und ADRs 0001–0006
+- Konzept für Plugin-System und Store
+- Freies Panel-Layout mit Presets, Layout-Editor und Identifizierungsmodus
+- Einstellbare Strombegrenzung für beliebig viele Netzteile
+- MQTT über TLS mit x.509-Client-Zertifikaten (mTLS)

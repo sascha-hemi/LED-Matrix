@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# matrixd
+config/secrets.yaml
+config/homeassistant.yaml
+config/mqtt.yaml
+config/*.bak
+/var/
+*.mxp
+
+# OS / Editor
+.DS_Store
+.idea/
+.vscode/

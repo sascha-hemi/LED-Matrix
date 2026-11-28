@@ -1,0 +1,41 @@
+# Anzeige: Hardware, Panels, Strombegrenzung, Ausgaben
+hardware:
+  mapping: regular            # hzeller --led-gpio-mapping; für das RB-MATRIXCTRL beim Bring-up prüfen
+  slowdown_gpio: 3            # Pi 4: 2–4
+  pwm_bits: 8
+  pwm_lsb_nanoseconds: 130
+  limit_refresh_hz: 0         # 0 = unbegrenzt
+  brightness: 70              # Prozent
+  chain_order: far_first      # zeigt der Identifizierungsmodus die Kette verkehrt herum: near_first
+
+panel_type: { rows: 64, cols: 64 }
+
+# 3 Ausgänge × 2 Panels → Leinwand 192×128 (3 breit, 2 hoch).
+# output = HUB75-Ausgang (0–2), index = Position in der Kette ab dem Controller.
+panels:
+  - { output: 0, index: 0, x: 0,   y: 0 }
+  - { output: 0, index: 1, x: 64,  y: 0 }
+  - { output: 1, index: 0, x: 128, y: 0 }
+  - { output: 1, index: 1, x: 0,   y: 64 }
+  - { output: 2, index: 0, x: 64,  y: 64 }
+  - { output: 2, index: 1, x: 128, y: 64 }
+
+# Alternative ohne Einzelangaben:
+# layout: { preset: grid, columns: 3, rows: 2, wiring: rows, outputs: 3 }
+
+power:
+  enabled: true
+  max_watts: 180
+  calibration:
+    watts_per_panel_white: 40
+    idle_watts_per_panel: 1.5
+  supplies:
+    - { name: psu-a, panels: [0, 1, 2], max_watts: 100 }
+    - { name: psu-b, panels: [3, 4, 5], max_watts: 100 }
+
+fps: 60
+
+outputs:
+  # Auf dem Raspberry Pi die nächste Zeile aktivieren:
+  # - { type: hub75 }
+  - { type: webpreview, fps: 20 }

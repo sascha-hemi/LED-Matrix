@@ -1,0 +1,136 @@
+[plugin]
+id          = "dev.matrixd.core"
+alias       = "core"
+name        = "Core"
+version     = "0.1.0"
+api         = ">=1.0,<2.0"
+description = "Mitgelieferte Szenen, Widgets und Übergänge"
+authors     = ["matrixd"]
+categories  = ["animation", "dashboard", "widget", "transition"]
+
+[[components]]
+type = "scene"
+id = "clock"
+entry = "matrixd_core.scenes:ClockScene"
+description = "Große Uhr mit Datum"
+
+[[components]]
+type = "scene"
+id = "text"
+entry = "matrixd_core.scenes:TextScene"
+description = "Text oder Lauftext (Template)"
+
+[[components]]
+type = "scene"
+id = "notification"
+entry = "matrixd_core.scenes:NotificationScene"
+description = "Benachrichtigung mit Icon und Lauftext"
+
+[[components]]
+type = "scene"
+id = "color"
+entry = "matrixd_core.scenes:ColorScene"
+description = "Einfarbige Fläche"
+
+[[components]]
+type = "scene"
+id = "media"
+entry = "matrixd_core.scenes:MediaScene"
+description = "GIF, APNG oder Bild"
+
+[[components]]
+type = "scene"
+id = "dashboard"
+entry = "matrixd_core.dashboard:DashboardScene"
+description = "Raster aus Widgets"
+
+[[components]]
+type = "scene"
+id = "plasma"
+entry = "matrixd_core.animations:PlasmaScene"
+description = "Plasma-Animation"
+
+[[components]]
+type = "scene"
+id = "fire"
+entry = "matrixd_core.animations:FireScene"
+description = "Feuer-Animation"
+
+[[components]]
+type = "scene"
+id = "matrix_rain"
+entry = "matrixd_core.animations:MatrixRainScene"
+description = "Fallende Zeichenketten"
+
+[[components]]
+type = "scene"
+id = "starfield"
+entry = "matrixd_core.animations:StarfieldScene"
+description = "Flug durch ein Sternenfeld"
+
+[[components]]
+type = "scene"
+id = "life"
+entry = "matrixd_core.animations:LifeScene"
+description = "Conways Game of Life"
+
+[[components]]
+type = "scene"
+id = "metaballs"
+entry = "matrixd_core.animations:MetaballsScene"
+description = "Verschmelzende Farbkugeln"
+
+[[components]]
+type = "widget"
+id = "clock"
+entry = "matrixd_core.widgets:ClockWidget"
+
+[[components]]
+type = "widget"
+id = "text"
+entry = "matrixd_core.widgets:TextWidget"
+
+[[components]]
+type = "widget"
+id = "value"
+entry = "matrixd_core.widgets:ValueWidget"
+
+[[components]]
+type = "widget"
+id = "weather"
+entry = "matrixd_core.widgets:WeatherWidget"
+
+[[components]]
+type = "widget"
+id = "sparkline"
+entry = "matrixd_core.widgets:SparklineWidget"
+
+[[components]]
+type = "widget"
+id = "energy_flow"
+entry = "matrixd_core.widgets:EnergyFlowWidget"
+
+[[components]]
+type = "transition"
+id = "cut"
+entry = "matrixd_core.transitions:Cut"
+
+[[components]]
+type = "transition"
+id = "fade"
+entry = "matrixd_core.transitions:Fade"
+
+[[components]]
+type = "transition"
+id = "slide"
+entry = "matrixd_core.transitions:Slide"
+
+[[components]]
+type = "transition"
+id = "wipe"
+entry = "matrixd_core.transitions:Wipe"
+
+[[components]]
+type = "transition"
+id = "dissolve"
+entry = "matrixd_core.transitions:Dissolve"

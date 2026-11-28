@@ -1,0 +1,30 @@
+playlists:
+  day:
+    transition: { type: core.slide, duration: 0.6 }
+    items:
+      - { scene: home, duration: 30 }
+      - { scene: plasma, duration: 15 }
+      - { scene: clock, duration: 15 }
+      - { scene: fire, duration: 15, when: "{{ states('sensor.aussen_temperatur') | float(20) < 5 }}" }
+      - { scene: blobs, duration: 15 }
+      - { scene: stars, duration: 15 }
+  night:
+    brightness: 10
+    transition: { type: core.fade, duration: 1.5 }
+    items:
+      - { scene: clock_minimal, duration: 0 }   # 0 = dauerhaft
+
+schedule:
+  - { between: ["06:30", "23:00"], playlist: day }
+  - { between: ["23:00", "06:30"], playlist: night }
+
+rules:
+  - name: Türklingel
+    trigger: { state: binary_sensor.tuerklingel, to: "on" }
+    action: { show: doorbell, duration: 20, priority: 10 }
+  - name: Benachrichtigung aus HA-Event
+    trigger: { event: matrixd_notify }
+    action: { notify: "{{ trigger.event.data }}" }
+  - name: Dimmen bei laufendem TV
+    trigger: { state: media_player.wohnzimmer_tv, to: playing }
+    action: { brightness: 20 }
