@@ -73,6 +73,7 @@ function showDetail(plugin) {
         el("dt", {}, "SHA-256"), el("dd", {}, el("code", {}, version.sha256))),
       el("div", { class: "links" },
         el("a", { class: "button", href: version.url }, "Paket herunterladen"),
+        usage ? el("a", { class: "button", href: `simulator.html?scene=${encodeURIComponent(usage.name)}` }, "Im Simulator ansehen") : null,
         plugin.homepage ? el("a", { class: "button", href: plugin.homepage }, "Quellcode") : null)));
   $("detail").showModal();
 }
@@ -105,7 +106,8 @@ function renderChips() {
 
 function renderSite(site) {
   $("gallery").replaceChildren(...site.gallery.map((item) =>
-    el("figure", {}, el("div", { class: "frame" }, el("img", { src: item.preview, alt: `Vorschau der Szene ${item.title}`, loading: "lazy" })),
+    el("figure", {}, el("a", { class: "frame", href: `simulator.html?scene=${encodeURIComponent(item.type)}`, title: `${item.title} im Simulator öffnen` },
+        el("img", { src: item.preview, alt: `Vorschau der Szene ${item.title}`, loading: "lazy" })),
       el("figcaption", {}, el("span", {}, item.title), el("code", {}, item.type)))));
   const names = (kind) => site.core[kind].map((component) => component.name.replace("core.", "")).join(", ");
   $("coreList").textContent = `Außerdem dabei – Widgets für Dashboards: ${names("widget")}. Übergänge: ${names("transition")}.`;

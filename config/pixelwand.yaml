@@ -28,3 +28,4 @@ dev_states:
   sensor.grid_power: -820
   sensor.battery_power: -640
   sensor.battery_level: 76
+  binary_sensor.tuerklingel: "off"   # auf "on" setzen löst die Regel „Türklingel“ aus

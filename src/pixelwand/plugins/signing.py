@@ -5,10 +5,11 @@ from __future__ import annotations
 import base64
 import hashlib
 import os
+from typing import TYPE_CHECKING
 
-from cryptography.exceptions import InvalidSignature
-from cryptography.hazmat.primitives import serialization
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
+# cryptography wird erst beim Prüfen oder Signieren geladen: der Simulator im Browser kommt ohne aus.
+if TYPE_CHECKING:
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 
 class SignatureError(Exception):
@@ -40,6 +41,9 @@ def verify_minisign(data: bytes, signature_text: str, public_key_b64: str) -> st
     else:
         raise SignatureError("Unbekannter Signaturalgorithmus")
 
+    from cryptography.exceptions import InvalidSignature
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+
     key = Ed25519PublicKey.from_public_bytes(key_raw[10:])
     try:
         key.verify(signature, message)
@@ -56,6 +60,8 @@ def verify_minisign(data: bytes, signature_text: str, public_key_b64: str) -> st
 
 
 def _load_secret(secret_b64: str) -> tuple[bytes, Ed25519PrivateKey]:
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
     try:
         raw = base64.b64decode(secret_b64.strip(), validate=True)
     except ValueError as exc:
@@ -67,6 +73,9 @@ def _load_secret(secret_b64: str) -> tuple[bytes, Ed25519PrivateKey]:
 
 def generate_key() -> tuple[str, str]:
     """Erzeugt ein Schlüsselpaar. Liefert ``(geheim, öffentlich)`` als base64-Zeilen."""
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
     key_id = os.urandom(8)
     private = Ed25519PrivateKey.generate()
     seed = private.private_bytes(
@@ -78,6 +87,8 @@ def generate_key() -> tuple[str, str]:
 
 def public_key(secret_b64: str) -> str:
     """Öffentlicher minisign-Schlüssel zu einem geheimen Schlüssel."""
+    from cryptography.hazmat.primitives import serialization
+
     key_id, private = _load_secret(secret_b64)
     raw = private.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw)
     return base64.b64encode(b"Ed" + key_id + raw).decode()

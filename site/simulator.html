@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulator – {{name}}</title>
+<meta name="description" content="{{name}} im Browser ausprobieren: Der echte Renderer zeigt Dashboards, Animationen und Plugins auf einer simulierten LED-Wand.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="nav">
+  <a class="brand" href="index.html" aria-label="{{name}} Startseite">
+    <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+    <span>{{name}}</span>
+  </a>
+  <nav aria-label="Hauptnavigation">
+    <a href="index.html#funktionen">Funktionen</a>
+    <a href="index.html#galerie">Galerie</a>
+    <a href="simulator.html" aria-current="page">Simulator</a>
+    <a href="index.html#store">Plugin-Store</a>
+    <a href="index.html#loslegen">Loslegen</a>
+    <a class="github" href="https://github.com/{{repo}}">GitHub</a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="sim-head">
+    <p class="eyebrow">Ohne Installation · läuft in deinem Browser</p>
+    <h1>Simulator</h1>
+    <p class="lead">Hier rendert derselbe Python-Code wie auf dem Raspberry Pi, nur zeigt er das Bild im Browser statt
+      auf den Panels. Wähle Szenen, ändere Werte aus Home Assistant, stelle die Panels um oder bearbeite eine Szene.</p>
+  </section>
+
+  <div class="sim">
+    <div class="sim-stage">
+      <div class="led sim-led">
+        <canvas id="screen" width="768" height="512" role="img" aria-label="Simulierte LED-Wand"></canvas>
+        <div class="sim-overlay" id="overlay">
+          <div class="spinner" aria-hidden="true"></div>
+          <p id="overlayText" role="status">Simulator wird vorbereitet</p>
+          <p class="note" id="overlayNote">Beim ersten Aufruf lädt der Browser die Python-Laufzeit (etwa <span id="downloadSize">12</span> MB). Danach kommt sie aus dem Cache.</p>
+        </div>
+      </div>
+      <dl class="sim-status" id="status" aria-live="off">
+        <div><dt>Szene</dt><dd id="stScene">–</dd></div>
+        <div><dt>Quelle</dt><dd id="stSource">–</dd></div>
+        <div><dt>Leinwand</dt><dd id="stCanvas">–</dd></div>
+        <div><dt>Leistung</dt><dd id="stPower">–</dd></div>
+        <div><dt>Helligkeit</dt><dd id="stBrightness">–</dd></div>
+        <div><dt>Renderzeit</dt><dd id="stRender">–</dd></div>
+      </dl>
+      <p class="sim-message" id="message" role="status"></p>
+    </div>
+
+    <div class="sim-controls" id="controls" inert>
+      <section class="sim-card" aria-labelledby="hProgram">
+        <h2 id="hProgram">Programm</h2>
+        <label class="field"><span>Playlist</span>
+          <select id="playlist"></select></label>
+        <p class="hint">Eine Szene anklicken heftet sie an. Mit einer Playlist läuft das Programm wieder von selbst.</p>
+        <div class="chips" id="scenes" role="group" aria-label="Szene anzeigen"></div>
+        <div class="row"><button class="button small" type="button" id="next">Nächste Szene</button></div>
+      </section>
+
+      <section class="sim-card" aria-labelledby="hEvents">
+        <h2 id="hEvents">Ereignisse</h2>
+        <form id="notifyForm" class="stack">
+          <label class="field"><span>Nachricht</span>
+            <input type="text" id="notifyText" value="Waschmaschine fertig" maxlength="200" required></label>
+          <div class="row">
+            <label class="field grow"><span>Icon</span><select id="notifyIcon"></select></label>
+            <label class="field"><span>Farbe</span><input type="color" id="notifyColor" value="#00c8ff"></label>
+          </div>
+          <div class="row"><button class="button small primary" type="submit">Nachricht anzeigen</button>
+            <button class="button small" type="button" id="doorbell">Türklingel auslösen</button></div>
+        </form>
+        <p class="hint">Die Türklingel setzt <code>binary_sensor.tuerklingel</code> auf <code>on</code>. Darauf reagiert die Regel aus der Beispielkonfiguration.</p>
+      </section>
+
+      <section class="sim-card" aria-labelledby="hStates">
+        <h2 id="hStates">Werte aus Home Assistant</h2>
+        <div class="stack" id="states"></div>
+        <p class="hint">Dashboard und Lauftext lesen diese Werte. Liegt die Außentemperatur unter 5 °C, nimmt die Tag-Playlist die Feuer-Szene auf.</p>
+      </section>
+
+      <section class="sim-card" aria-labelledby="hDisplay">
+        <h2 id="hDisplay">Anzeige</h2>
+        <div class="row">
+          <label class="field"><span>Panels nebeneinander</span><select id="columns"></select></label>
+          <label class="field"><span>Panels übereinander</span><select id="rows"></select></label>
+        </div>
+        <label class="field range"><span>Helligkeit <output id="brightnessOut"></output></span>
+          <input type="range" id="brightness" min="1" max="100" value="70"></label>
+        <label class="check"><input type="checkbox" id="limitOn" checked> <span>Strombegrenzung</span></label>
+        <label class="field range"><span>Limit <output id="limitOut"></output></span>
+          <input type="range" id="limit" min="5" max="240" step="5" value="180"></label>
+        <label class="check"><input type="checkbox" id="identify"> <span>Testbild zum Zuordnen der Panels</span></label>
+        <label class="check"><input type="checkbox" id="ledLook" checked> <span>Einzelne LEDs darstellen</span></label>
+      </section>
+
+      <section class="sim-card wide" aria-labelledby="hEditor">
+        <h2 id="hEditor">Szene bearbeiten</h2>
+        <label class="field"><span>Szene</span><select id="editScene"></select></label>
+        <label class="field"><span>Definition (YAML, wie in <code>config/scenes.yaml</code>)</span>
+          <textarea id="editor" rows="10" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea></label>
+        <div class="row"><button class="button small primary" type="button" id="apply">Übernehmen</button>
+          <button class="button small" type="button" id="reset">Zurücksetzen</button></div>
+        <p class="sim-message" id="editorMessage" role="status"></p>
+      </section>
+    </div>
+  </div>
+
+  <section class="sim-about">
+    <h2>Was hier passiert</h2>
+    <p class="section-lead">Der Simulator lädt Python über <a href="https://pyodide.org/">Pyodide</a> und darin den unveränderten
+      Quelltext von {{name}} samt mitgelieferter Konfiguration und den Plugins aus dem Store. Es fehlen nur die Teile, die
+      Hardware oder ein Netzwerk brauchen: die Ausgabe auf die Panels, MQTT und die Verbindung zu Home Assistant.
+      Alles läuft lokal in deinem Browser, es werden keine Eingaben übertragen.</p>
+  </section>
+</main>
+
+<footer>
+  <p>{{name}} {{version}} · <a href="https://github.com/{{repo}}">Quellcode auf GitHub</a> · <a href="https://github.com/{{repo}}/blob/main/docs/configuration.md">Konfiguration</a> · <a href="https://github.com/{{repo}}/blob/main/LICENSE">MIT-Lizenz</a></p>
+</footer>
+
+<script src="simulator.js" defer></script>
+</body>
+</html>

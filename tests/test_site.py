@@ -102,3 +102,46 @@ def test_wordclock_phrases():
         for minute in range(0, 60, 5):
             cells = [(r, c + i) for r, c, n in module.lit_words(hour, minute) for i in range(n)]
             assert len(cells) == len(set(cells)), f"{hour}:{minute} nutzt Buchstaben doppelt"
+
+
+def test_simulator_bundle_runs_on_its_own(site, tmp_path: Path):
+    """Das Paket für den Browser enthält alles, was der Simulator braucht, und keine lokalen Dateien."""
+    import subprocess
+    import sys
+
+    out, info, _ = site
+    settings = info["simulator"]
+    assert settings["pyodide_url"].startswith("https://cdn.jsdelivr.net/pyodide/") and "numpy" in settings["packages"]
+    bundle = out / settings["bundle"]
+    with zipfile.ZipFile(bundle) as archive:
+        names = archive.namelist()
+        archive.extractall(tmp_path)
+    config = sorted(name for name in names if name.startswith("config/"))
+    assert config == ["config/display.yaml", "config/pixelwand.yaml", "config/playlists.yaml", "config/scenes.yaml"]
+    assert not any("__pycache__" in name or name.endswith((".pyc", ".key")) for name in names)
+    code = (
+        "import sys, json\n"
+        f"sys.path.insert(0, {str(tmp_path / 'lib')!r})\n"
+        "from pathlib import Path\n"
+        "import pixelwand\n"
+        "from pixelwand.browser import BrowserSimulator\n"
+        f"root = Path({str(tmp_path)!r})\n"
+        "assert Path(pixelwand.__file__).is_relative_to(root)\n"
+        "sim = BrowserSimulator(root / 'config', [root / 'store' / 'plugins'], root / 'var')\n"
+        "frame = sim.tick()\n"
+        "info = json.loads(sim.call('info'))['value']\n"
+        "print(len(frame), len(info['scenes']), sim.player.last_error)\n"
+    )
+    result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, cwd=tmp_path)
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.split() == [str(192 * 128 * 3), "15", "None"]
+
+
+def test_pages_have_no_unreplaced_tokens(site):
+    out, _, _ = site
+    pages = sorted(page.name for page in out.glob("*.html"))
+    assert pages == ["index.html", "simulator.html"]
+    for page in out.glob("*.html"):
+        assert "{{" not in page.read_text(encoding="utf-8")
+    assert 'href="simulator.html"' in (out / "index.html").read_text(encoding="utf-8")
+    assert (out / "sim-worker.js").is_file() and (out / "simulator.js").is_file()

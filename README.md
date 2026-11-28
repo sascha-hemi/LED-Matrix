@@ -5,7 +5,8 @@
 > Status: **Version 0.1.0, im Simulator lauffähig.** Auf echter Hardware noch nicht getestet
 > (siehe [Roadmap](ROADMAP.md)).
 
-**Projektseite mit Plugin-Store: <https://sascha-hemi.github.io/pixelwand/>**
+**Projektseite mit Plugin-Store: <https://sascha-hemi.github.io/pixelwand/>** ·
+**[Im Browser ausprobieren](https://sascha-hemi.github.io/pixelwand/simulator.html)**
 
 ![Beispiel-Dashboard auf 6 Panels](docs/images/dashboard.png)
 

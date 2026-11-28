@@ -4,13 +4,10 @@ from __future__ import annotations
 
 import json
 import logging
-import ssl
 import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
-
-import aiohttp
 
 from pixelwand.config.models import PluginSource
 
@@ -20,7 +17,7 @@ from .signing import SignatureError, verify_minisign
 
 log = logging.getLogger(__name__)
 
-HTTP_TIMEOUT = aiohttp.ClientTimeout(total=60)
+HTTP_TIMEOUT_SECONDS = 60  # aiohttp und ssl werden erst beim Download geladen: der Simulator im Browser kommt ohne aus
 
 
 class StoreError(Exception):
@@ -159,8 +156,12 @@ class Store:
             raise StoreError("Index-URLs müssen https:// verwenden")
         if not source.key:
             raise StoreError("Für entfernte Quellen ist ein Signaturschlüssel ('key') Pflicht")
+        import ssl
+
+        import aiohttp
+
         context = ssl.create_default_context()
-        async with aiohttp.ClientSession(timeout=HTTP_TIMEOUT) as session:
+        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=HTTP_TIMEOUT_SECONDS)) as session:
             try:
                 async with session.get(source.url, ssl=context) as response:
                     response.raise_for_status()
@@ -199,8 +200,12 @@ class Store:
             raise StoreError("Indexeintrag ohne URL oder SHA-256")
         if not chosen.url.startswith("https://"):
             raise StoreError("Paket-URLs müssen https:// verwenden")
+        import ssl
+
+        import aiohttp
+
         target = self._cache_dir / f"{entry.id}-{chosen.version}.mxp"
-        async with aiohttp.ClientSession(timeout=HTTP_TIMEOUT) as session:
+        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=HTTP_TIMEOUT_SECONDS)) as session:
             try:
                 async with session.get(chosen.url, ssl=ssl.create_default_context()) as response:
                     response.raise_for_status()

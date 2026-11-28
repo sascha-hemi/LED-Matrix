@@ -6,6 +6,8 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionier
 ## [Unreleased]
 
 ### Added
+- Simulator auf der Projektseite: der Renderer läuft über Pyodide im Browser, mit Szenenwahl, Home-Assistant-Werten,
+  Panel-Anordnung, Strombegrenzung und einem Editor für Szenen (https://sascha-hemi.github.io/pixelwand/simulator.html)
 - Projektseite auf GitHub Pages mit Galerie und Plugin-Store (https://sascha-hemi.github.io/pixelwand/); der Index dort ist dieselbe Datei,
   die das Display liest
 - Fünf offizielle Store-Plugins: Regenbogen, Polarlicht, Schneefall, Wortuhr, Smart-Home-Icons

@@ -107,6 +107,10 @@ class Scheduler:
             self.pinned = None
         self._force_next = True
 
+    def clear_failed(self, key: str) -> None:
+        """Szene wurde repariert: wieder zulassen."""
+        self._failed.pop(key, None)
+
     def _is_failed(self, key: str) -> bool:
         until = self._failed.get(key)
         if until is None:

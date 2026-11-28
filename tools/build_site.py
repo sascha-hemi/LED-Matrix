@@ -11,12 +11,11 @@ import argparse
 import json
 import math
 import os
-import random
 import shutil
 import subprocess
 import sys
 import tempfile
-import time
+import zipfile
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -25,6 +24,7 @@ import numpy as np
 from PIL import Image, features
 
 import pixelwand
+from pixelwand.browser import demo_history
 from pixelwand.config import load_config
 from pixelwand.config.models import PluginsConfig
 from pixelwand.engine.state import StateCache
@@ -41,6 +41,12 @@ PROJECT_NAME = "Pixelwand"  # Anzeigename der Seite; bei einer Umbenennung nur h
 REPOSITORY = "sascha-hemi/pixelwand"
 PREVIEW_SIZE = (192, 128)
 SIGNING_KEY_ENV = "PIXELWAND_SIGNING_KEY"
+
+# Simulator: Python-Laufzeit für den Browser und die Pakete, die der Renderer daraus braucht
+PYODIDE_URL = "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/"
+PYODIDE_PACKAGES = ["numpy", "pillow", "pydantic", "pyyaml", "jinja2", "packaging"]
+SIMULATOR_CONFIG = ("display.yaml", "pixelwand.yaml", "playlists.yaml", "scenes.yaml")
+PYODIDE_DOWNLOAD_MB = 12  # ungefähre Größe des ersten Ladens, steht als Hinweis auf der Seite
 
 # Einstellungen, mit denen mitgelieferte Szenen für die Galerie gerendert werden
 CORE_DEMOS: dict[str, tuple[str, dict[str, Any]]] = {
@@ -118,16 +124,34 @@ def demo_states(cache: StateCache, config_dir: Path) -> dict[str, Any]:
     """Lädt die Beispielwerte der mitgelieferten Konfiguration und einen künstlichen PV-Verlauf."""
     config = load_config(config_dir)
     cache.load(config.dev_states)
-    now = time.time()
-    generator = random.Random(7)
-    samples = [
-        (now - 12 * 3600 + i * 600, max(0.0, 2600 * math.sin(i / 72 * math.pi)) + generator.random() * 180)
-        for i in range(72)
-    ]
-    cache.backfill("sensor.pv_power", samples)
+    demo_history(cache)
     home = dict(config.scenes.get("home", {}))
     home.pop("type", None)
     return home
+
+
+def simulator_bundle(target: Path) -> Path:
+    """Packt Quelltext, Beispielkonfiguration und Store-Plugins für den Simulator im Browser."""
+    skip = {"__pycache__", ".DS_Store"}
+    sources = [
+        (ROOT / "src" / "pixelwand", "lib/pixelwand"),
+        (ROOT / "src" / "pixelwand_sdk", "lib/pixelwand_sdk"),
+        (ROOT / "plugins", "lib/pixelwand/_bundled"),
+        (ROOT / "store" / "plugins", "store/plugins"),
+        (ROOT / "config", "config"),
+    ]
+    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
+        for directory, prefix in sources:
+            for path in sorted(directory.rglob("*")):
+                relative = path.relative_to(directory)
+                if not path.is_file() or skip & set(relative.parts) or path.suffix == ".pyc":
+                    continue
+                if prefix == "config" and path.name not in SIMULATOR_CONFIG:
+                    continue  # nie lokale Dateien wie secrets.yaml oder homeassistant.yaml veröffentlichen
+                entry = zipfile.ZipInfo(f"{prefix}/{relative.as_posix()}", date_time=(2020, 1, 1, 0, 0, 0))
+                entry.compress_type = zipfile.ZIP_DEFLATED
+                archive.writestr(entry, path.read_bytes())
+    return target
 
 
 def build(out: Path, base_url: str, release: bool, seconds: float, fps: int) -> dict[str, Any]:
@@ -137,6 +161,9 @@ def build(out: Path, base_url: str, release: bool, seconds: float, fps: int) -> 
     (out / "plugins").mkdir()
     (out / "previews").mkdir()
     (out / "data").mkdir()
+    (out / "sim").mkdir()
+    bundle = simulator_bundle(out / "sim" / "pixelwand.zip")
+    print(f"  Simulator-Paket {bundle.stat().st_size // 1024:>14} KB")
     base_url = base_url.rstrip("/") + "/"
 
     work = Path(tempfile.mkdtemp(prefix="pixelwand-site-"))
@@ -253,15 +280,25 @@ def build(out: Path, base_url: str, release: bool, seconds: float, fps: int) -> 
         "signed": key is not None,
         "public_key": key,
         "has_release": releases is not None,
+        "simulator": {
+            "bundle": "sim/pixelwand.zip",
+            "pyodide_url": PYODIDE_URL,
+            "packages": PYODIDE_PACKAGES,
+            "download_mb": PYODIDE_DOWNLOAD_MB,
+        },
         "gallery": gallery,
         "core": components,
     }
     (out / "data" / "site.json").write_text(json.dumps(site, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    page = out / "index.html"
-    html = page.read_text(encoding="utf-8")
-    for token, value in (("{{name}}", PROJECT_NAME), ("{{version}}", pixelwand.__version__), ("{{repo}}", REPOSITORY)):
-        html = html.replace(token, value)
-    page.write_text(html, encoding="utf-8")
+    for page in out.glob("*.html"):
+        html = page.read_text(encoding="utf-8")
+        for token, value in (
+            ("{{name}}", PROJECT_NAME),
+            ("{{version}}", pixelwand.__version__),
+            ("{{repo}}", REPOSITORY),
+        ):
+            html = html.replace(token, value)
+        page.write_text(html, encoding="utf-8")
     (out / ".nojekyll").write_text("")
     shutil.rmtree(work, ignore_errors=True)
     return site

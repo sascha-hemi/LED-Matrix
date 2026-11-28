@@ -140,6 +140,21 @@ class Player:
             self._scenes[selection.key] = scene
         return scene
 
+    def update_scene(self, key: str, definition: dict[str, Any]) -> None:
+        """Ersetzt die Definition einer Szene im laufenden Betrieb. Wirft ``ComponentError`` bei Fehlern."""
+        options = dict(definition)
+        type_name = options.pop("type", None)
+        if not isinstance(type_name, str):
+            raise ComponentError("Szene hat keinen 'type'")
+        scene: Scene = self._plugins.create("scene", type_name, options, self._size)
+        self.config.scenes[key] = dict(definition)
+        self._scenes[key] = scene
+        self.scheduler.clear_failed(key)
+        if self._current is not None and self._current.key == key and not self._current.adhoc:
+            self._hide(self._current)
+            self._current = _Active(key, scene, time.monotonic(), adhoc=False)
+            scene.on_show()
+
     def _transition_for(self, config: TransitionConfig) -> Transition:
         key = config.type + json.dumps(config.options, sort_keys=True)
         if key not in self._transitions:
