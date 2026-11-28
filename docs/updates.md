@@ -13,8 +13,8 @@ Updates für Plugins sind in [plugins.md](plugins.md#6-updates) beschrieben.
 2. `deploy/update.example.yaml` nach `/etc/pixelwand/update.yaml` kopieren und anpassen:
 
    ```yaml
-   manifest_url: https://example.org/pixelwand/releases.json   # oder ein lokaler Pfad
-   key: RWQ...                                               # öffentlicher minisign-Schlüssel
+   manifest_url: https://sascha-hemi.github.io/pixelwand/releases/releases.json   # oder ein lokaler Pfad
+   key: RWRzGiWDXnB0i7w5S7Lzly8lKkuKCQBqdQ6ODOVbDp21WwgpCYTK+J8p
    check_interval_hours: 24
    allow_prerelease: false
    ```

@@ -19,6 +19,8 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionier
 - `update`-Entity je Plugin in Home Assistant, Update-Ansicht in der Web-UI, `pixelwand plugin outdated / update`
 
 ### Changed
+- Plugin-Index und Release-Liste der Projektseite sind signiert; die mitgelieferte Konfiguration nutzt den
+  offiziellen Store als Quelle
 - Das Projekt heißt jetzt **Pixelwand** (zuvor Arbeitstitel „matrixd“). Umbenannt sind Paket, Befehl (`pixelwand`),
   Plugin-IDs (`dev.pixelwand.*`), MQTT-Topics (`pixelwand/<device_id>/…`), das HA-Event (`pixelwand_notify`),
   Umgebungsvariablen, systemd-Units und die Pfade unter `/opt`, `/etc` und `/var/lib`

@@ -41,10 +41,13 @@ Eine neue Version veröffentlichst du, indem du `version` in der `plugin.toml` e
 
 ## Signieren
 
-Ein Display nimmt eine entfernte Quelle nur an, wenn ihr Index signiert ist. Bis der Schlüssel eingerichtet ist,
-zeigt die Seite „Index ist noch nicht signiert“, und Plugins lassen sich nur aus dem geklonten Repository installieren.
+Ein Display nimmt eine entfernte Quelle nur an, wenn ihr Index signiert ist. Der Schlüssel ist eingerichtet:
+Die GitHub-Action signiert Plugin-Index und Release-Liste bei jedem Bau.
 
-Einmalig einrichten:
+Öffentlicher Schlüssel: `RWRzGiWDXnB0i7w5S7Lzly8lKkuKCQBqdQ6ODOVbDp21WwgpCYTK+J8p`
+
+Der geheime Schlüssel liegt als Secret `PIXELWAND_SIGNING_KEY` im Repository und beim Projektinhaber.
+So wurde er eingerichtet (nötig nur bei einem Schlüsselwechsel):
 
 ```bash
 uv run pixelwand sign keygen --out pixelwand-signing.key
@@ -64,7 +67,7 @@ plugins:
   sources:
     - name: official
       url: https://sascha-hemi.github.io/pixelwand/plugins/index.json
-      key: <öffentlicher Schlüssel>
+      key: RWRzGiWDXnB0i7w5S7Lzly8lKkuKCQBqdQ6ODOVbDp21WwgpCYTK+J8p
 ```
 
 Denselben öffentlichen Schlüssel trägst du für Updates von Pixelwand in `/etc/pixelwand/update.yaml` ein.

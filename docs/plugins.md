@@ -20,7 +20,7 @@ suchen, installieren, aktualisieren und entfernen, ohne den Dienst neu zu starte
 | Vorlage für neue Plugins (`pixelwand plugin new`) | umgesetzt |
 | Fünf offizielle Plugins: Regenbogen, Polarlicht, Schneefall, Wortuhr, Smart-Home-Icons | umgesetzt |
 | Betriebssystem-Sandbox für Plugin-Hosts (eigener Benutzer, Netzwerkfilter, Speicher-/CPU-Limits) | **offen** |
-| Offizieller Index mit Projektseite (GitHub Pages), gebaut aus `store/plugins/` | umgesetzt, Signatur braucht noch den Schlüssel (siehe [site.md](site.md)) |
+| Offizieller Index mit Projektseite (GitHub Pages), gebaut aus `store/plugins/` | umgesetzt und signiert (siehe [site.md](site.md)) |
 | Formulare aus dem Konfigurationsschema in der Web-UI | **offen** (Schema ist über die API abrufbar) |
 | Verlaufsdaten (`history`) und Übergänge in isolierten Plugins | **offen** |
 | Updates: Prüfung, Richtlinie (`auto_update`), Healthcheck, automatisches Zurückrollen, Update-Entities in Home Assistant | umgesetzt |
@@ -179,7 +179,7 @@ Bestandteile des SDK:
 # config/pixelwand.yaml
 plugins:
   sources:
-    - { name: official, url: https://pixelwand-plugins.github.io/index/index.json, key: RWQ... }
+    - { name: official, url: https://sascha-hemi.github.io/pixelwand/plugins/index.json, key: RWRzGiWDXnB0i7w5S7Lzly8lKkuKCQBqdQ6ODOVbDp21WwgpCYTK+J8p }
     - { name: local, path: /home/pixelwand/dev-plugins }
   isolate: true                # Code-Plugins in eigenen Prozessen ausführen
 ```

@@ -1,11 +1,11 @@
 # Updates für Pixelwand selbst. Nach /etc/pixelwand/update.yaml kopieren (Besitzer root, Rechte 644).
 # Ohne diese Datei sind Updates abgeschaltet.
 
-# Signierte Release-Liste (https) oder ein lokaler Pfad, z. B. auf einem NAS oder USB-Stick
-manifest_url: https://example.org/pixelwand/releases.json
+# Offizielle, signierte Release-Liste. Alternativ ein lokaler Pfad, z. B. auf einem NAS oder USB-Stick
+manifest_url: https://sascha-hemi.github.io/pixelwand/releases/releases.json
 
 # Öffentlicher minisign-Schlüssel, mit dem releases.json signiert ist. Für https Pflicht.
-key: RWQ...
+key: RWRzGiWDXnB0i7w5S7Lzly8lKkuKCQBqdQ6ODOVbDp21WwgpCYTK+J8p
 
 check_interval_hours: 24
 allow_prerelease: false

@@ -167,7 +167,7 @@ plugins:
   auto_update: notify          # off | notify | minor | all (siehe plugins.md, Abschnitt Updates)
   update_interval_hours: 12
   sources:
-    - { name: official, url: https://pixelwand-plugins.github.io/index/index.json, key: RWQ... }
+    - { name: official, url: https://sascha-hemi.github.io/pixelwand/plugins/index.json, key: RWRzGiWDXnB0i7w5S7Lzly8lKkuKCQBqdQ6ODOVbDp21WwgpCYTK+J8p }
     - { name: lokal, path: examples/plugins }
 
 dev_states:                    # Testwerte, solange homeassistant.yaml fehlt
